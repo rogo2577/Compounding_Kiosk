@@ -16,5 +16,21 @@
     "startedSavingPledge": false,
     "pledgeTimestamp": null,
     "source": "Arduino Mega Kiosk"
+  },
+  {
+    "id": "DPS-1002",
+    "timestamp": "02/12/26 22:22",
+    "ageGroup": "[C] 36-50 (Adult)",
+    "goal": "Emergency Fund",
+    "horizonYears": 20,
+    "delayYears": 10,
+    "dailySaving": 500,
+    "totalInvested": 1825000,
+    "fvDelayed": 2698009,
+    "fvImmediate": 8005404,
+    "costOfDelay": 5307395,
+    "startedSavingPledge": false,
+    "pledgeTimestamp": null,
+    "source": "Arduino Mega Kiosk"
   }
 ]
