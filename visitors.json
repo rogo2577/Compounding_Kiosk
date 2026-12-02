@@ -176,5 +176,21 @@
     "startedSavingPledge": false,
     "pledgeTimestamp": null,
     "source": "Arduino Mega Kiosk"
+  },
+  {
+    "id": "DPS-W1004",
+    "timestamp": "02/12/26 23:30",
+    "ageGroup": "61 Yrs (46+)",
+    "goal": "Medical",
+    "horizonYears": 10,
+    "delayYears": 0.5,
+    "dailySaving": 2000,
+    "totalInvested": 6935000,
+    "fvDelayed": 10061874,
+    "fvImmediate": 10792028,
+    "costOfDelay": 730154,
+    "startedSavingPledge": false,
+    "pledgeTimestamp": null,
+    "source": "Laptop Backup GUI"
   }
 ]
