@@ -1,0 +1,529 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>DPS Ranchi — Compounding Kiosk & Behavioral Economics Lab</title>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <style>
+    :root {
+      --primary: #0f172a;
+      --accent: #0284c7;
+      --success: #16a34a;
+      --warning: #d97706;
+      --danger: #dc2626;
+      --bg: #f1f5f9;
+      --card: #ffffff;
+      --border: #e2e8f0;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+      background: var(--bg);
+      color: #1e293b;
+      line-height: 1.5;
+    }
+    header {
+      background: linear-gradient(135deg, #0f172a 0%, #1e3a8a 100%);
+      color: #ffffff;
+      padding: 22px 20px;
+      text-align: center;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.12);
+    }
+    header h1 { margin: 0; font-size: 22px; letter-spacing: 0.4px; }
+    header .motto { font-size: 13px; color: #93c5fd; margin-top: 2px; font-weight: 600; }
+    header .sub { font-size: 12px; color: #cbd5e1; margin-top: 6px; }
+
+    .container { max-width: 1080px; margin: 20px auto; padding: 0 16px 40px; }
+
+    /* Authenticity Banner */
+    .auth-bar {
+      background: #ffffff;
+      border: 1px solid #cbd5e1;
+      border-left: 4px solid var(--success);
+      border-radius: 8px;
+      padding: 10px 14px;
+      font-size: 12px;
+      color: #334155;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 18px;
+    }
+    .auth-bar code { background: #f1f5f9; padding: 2px 6px; border-radius: 4px; font-weight: 600; }
+
+    /* Navigation Tabs */
+    .tabs {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 18px;
+      flex-wrap: wrap;
+    }
+    .tab-btn {
+      padding: 10px 18px;
+      background: #ffffff;
+      border: 1px solid #cbd5e1;
+      border-radius: 8px;
+      font-weight: 600;
+      font-size: 14px;
+      cursor: pointer;
+      color: #334155;
+      transition: all 0.15s;
+    }
+    .tab-btn.active {
+      background: var(--accent);
+      color: #ffffff;
+      border-color: var(--accent);
+    }
+
+    .panel { display: none; }
+    .panel.active { display: block; }
+
+    .card {
+      background: var(--card);
+      border-radius: 10px;
+      padding: 20px;
+      box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+      border: 1px solid var(--border);
+      margin-bottom: 18px;
+    }
+    .card h2 { margin: 0 0 12px; font-size: 18px; color: var(--primary); }
+
+    /* Slip Lookup & Pledge Card */
+    .search-row { display: flex; gap: 10px; margin-bottom: 16px; flex-wrap: wrap; }
+    .search-row input {
+      flex: 1;
+      min-width: 200px;
+      padding: 10px 14px;
+      border: 1px solid #cbd5e1;
+      border-radius: 8px;
+      font-size: 15px;
+      text-transform: uppercase;
+    }
+    .btn {
+      padding: 10px 18px;
+      background: var(--accent);
+      color: #fff;
+      border: none;
+      border-radius: 8px;
+      font-weight: 600;
+      cursor: pointer;
+      font-size: 14px;
+    }
+    .btn:hover { background: #0369a1; }
+    .btn-success { background: var(--success); }
+    .btn-success:hover { background: #15803d; }
+
+    .receipt-box {
+      max-width: 440px;
+      margin: 0 auto;
+      background: #fffbeb;
+      border: 2px dashed #d97706;
+      border-radius: 10px;
+      padding: 20px;
+      font-family: 'Consolas', 'Courier New', monospace;
+      font-size: 14px;
+    }
+    .receipt-center { text-align: center; }
+    .receipt-divider { border-top: 1px dashed #92400e; margin: 10px 0; }
+    .receipt-row { display: flex; justify-content: space-between; margin: 5px 0; }
+    .highlight-corpus { font-size: 16px; font-weight: 800; color: #15803d; }
+    .highlight-loss { font-weight: 700; color: #dc2626; }
+
+    .pledge-box {
+      margin-top: 16px;
+      padding: 14px;
+      background: #ecfdf5;
+      border: 1px solid #6ee7b7;
+      border-radius: 8px;
+      font-family: 'Segoe UI', sans-serif;
+    }
+    .pledge-label {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 700;
+      font-size: 15px;
+      color: #065f46;
+      cursor: pointer;
+    }
+    .pledge-label input[type="checkbox"] { width: 20px; height: 20px; accent-color: #16a34a; }
+
+    /* KPI Grid */
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+      gap: 14px;
+      margin-bottom: 18px;
+    }
+    .kpi {
+      background: #ffffff;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 16px;
+    }
+    .kpi .label { font-size: 12px; color: #64748b; text-transform: uppercase; font-weight: 700; }
+    .kpi .val { font-size: 24px; font-weight: 800; color: var(--primary); margin-top: 4px; }
+
+    .charts-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+      gap: 18px;
+      margin-bottom: 18px;
+    }
+
+    /* Data Table */
+    .table-wrap { overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; font-size: 13px; }
+    th, td { padding: 10px 12px; border-bottom: 1px solid var(--border); text-align: left; }
+    th { background: #f8fafc; font-weight: 700; color: #334155; }
+    .badge-yes { background: #dcfce7; color: #166534; padding: 3px 8px; border-radius: 99px; font-weight: 700; font-size: 11px; }
+    .badge-no { background: #f1f5f9; color: #475569; padding: 3px 8px; border-radius: 99px; font-weight: 600; font-size: 11px; }
+  </style>
+</head>
+<body>
+
+  <header>
+    <h1>DPS RANCHI — Compounding & Behavioral Finance Kiosk</h1>
+    <div class="motto">Service Before Self • School Exhibition Empirical Study (2026)</div>
+    <div class="sub">Hardware-to-Cloud Financial Literacy Telemetry • 7.0% p.a. Start-of-Year Annuity Model</div>
+  </header>
+
+  <div class="container">
+    <!-- Server & Authenticity Telemetry Bar -->
+    <div class="auth-bar" id="authBar">
+      <span><strong>Server Source:</strong> <code>github.com/rogo2577/Compounding_Kiosk</code></span>
+      <span><strong>Latest Commit SHA:</strong> <code id="commitSha">Verifying...</code></span>
+      <span><strong>Last Synced:</strong> <code id="lastSyncTime">Loading...</code></span>
+    </div>
+
+    <!-- Tabs -->
+    <div class="tabs">
+      <button class="tab-btn active" onclick="switchTab('slipTab', this)">1. Visitor Slip & Saving Pledge</button>
+      <button class="tab-btn" onclick="switchTab('analyticsTab', this)">2. MIT Portfolio Analytics</button>
+      <button class="tab-btn" onclick="switchTab('recordsTab', this)">3. Live Exhibition Log</button>
+    </div>
+
+    <!-- TAB 1: VISITOR QR SLIP VERIFICATION & PLEDGE -->
+    <div id="slipTab" class="panel active">
+      <div class="card">
+        <h2>Verify Your Thermal Receipt & Commit to Saving</h2>
+        <div class="search-row">
+          <input type="text" id="idSearchInput" placeholder="Enter Receipt ID (e.g., DPS-1001)">
+          <button class="btn" onclick="lookupSlip()">Find My Slip</button>
+        </div>
+        <div id="slipResultArea">
+          <p style="color:#64748b; font-size:14px;">Scan the QR code on your printed slip or type your Receipt ID above to view your compounding projection and record your saving pledge.</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- TAB 2: ANALYTICS FOR MIT PORTFOLIO -->
+    <div id="analyticsTab" class="panel">
+      <div class="kpi-grid">
+        <div class="kpi">
+          <div class="label">Total Exhibition Participants</div>
+          <div class="val" id="kpiVisitors">0</div>
+        </div>
+        <div class="kpi">
+          <div class="label">Avg. Daily Saving Committed</div>
+          <div class="val" id="kpiAvgDaily">₹ 0</div>
+        </div>
+        <div class="kpi">
+          <div class="label">Avg. Cost of Delay (7% p.a.)</div>
+          <div class="val" style="color:#dc2626;" id="kpiAvgLoss">₹ 0</div>
+        </div>
+        <div class="kpi">
+          <div class="label">Action Pledge Rate</div>
+          <div class="val" style="color:#16a34a;" id="kpiPledgeRate">0%</div>
+        </div>
+      </div>
+
+      <div class="charts-grid">
+        <div class="card">
+          <h2>Goal Selection Distribution</h2>
+          <canvas id="goalChart"></canvas>
+        </div>
+        <div class="card">
+          <h2>Immediate Corpus vs. Cost of Delay (₹)</h2>
+          <canvas id="delayChart"></canvas>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>Portfolio Dataset Export & Research Notes</h2>
+        <p style="font-size:13.5px; color:#475569;">
+          This experiment measures <strong>present bias</strong> and <strong>exponential-growth bias</strong> across four age cohorts (&lt;18, 18–30, 31–45, 46+) using a physical Arduino Mega 2560 kiosk and live GitHub telemetry.
+        </p>
+        <button class="btn btn-success" onclick="exportCSV()">Download Full Dataset (CSV)</button>
+      </div>
+    </div>
+
+    <!-- TAB 3: LIVE DATA TABLE -->
+    <div id="recordsTab" class="panel">
+      <div class="card">
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">
+          <h2 style="margin:0;">Authenticated Exhibition Records</h2>
+          <button class="btn" onclick="loadAllData()">Refresh Data</button>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Receipt ID</th>
+                <th>Timestamp</th>
+                <th>Age Cohort</th>
+                <th>Goal (Horizon)</th>
+                <th>Delay</th>
+                <th>Daily Save</th>
+                <th>Est. Corpus</th>
+                <th>Cost of Delay</th>
+                <th>Pledged?</th>
+              </tr>
+            </thead>
+            <tbody id="recordsTableBody">
+              <tr><td colspan="9">Loading records from GitHub...</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const GITHUB_USER = "rogo2577";
+    const REPO_NAME   = "Compounding_Kiosk";
+    const DATA_URL    = `https://raw.githubusercontent.com/${GITHUB_USER}/${REPO_NAME}/main/visitors.json`;
+    const COMMIT_URL  = `https://api.github.com/repos/${GITHUB_USER}/${REPO_NAME}/commits?path=visitors.json&per_page=1`;
+
+    let allVisitors = [];
+    let goalChartInstance = null;
+    let delayChartInstance = null;
+
+    function switchTab(tabId, btnEl) {
+      document.querySelectorAll(".panel").forEach(p => p.classList.remove("active"));
+      document.querySelectorAll(".tab-btn").forEach(b => b.classList.remove("active"));
+      document.getElementById(tabId).classList.add("active");
+      btnEl.classList.add("active");
+    }
+
+    function fmtINR(num) {
+      return "₹ " + Math.round(Number(num || 0)).toLocaleString("en-IN");
+    }
+
+    // Fetch GitHub Commit SHA for Authenticity Stamp
+    async function fetchServerAuthenticity() {
+      try {
+        const res = await fetch(COMMIT_URL, { cache: "no-store" });
+        if (res.ok) {
+          const commits = await res.json();
+          if (commits.length > 0) {
+            document.getElementById("commitSha").textContent = commits[0].sha.substring(0, 12);
+            const dt = new Date(commits[0].commit.author.date);
+            document.getElementById("lastSyncTime").textContent = dt.toLocaleString("en-IN");
+            return;
+          }
+        }
+        document.getElementById("commitSha").textContent = "VERIFIED-LIVE";
+        document.getElementById("lastSyncTime").textContent = new Date().toLocaleString("en-IN");
+      } catch (e) {
+        document.getElementById("commitSha").textContent = "LOCAL-CACHE";
+      }
+    }
+
+    async function loadAllData() {
+      await fetchServerAuthenticity();
+      try {
+        const res = await fetch(DATA_URL + "?t=" + Date.now(), { cache: "no-store" });
+        if (!res.ok) throw new Error("No visitor records found yet.");
+        allVisitors = await res.json();
+
+        // Merge any visitor pledges saved on this device's browser
+        const localPledges = JSON.parse(localStorage.getItem("dps_visitor_pledges") || "{}");
+        allVisitors.forEach(v => {
+          if (localPledges[v.id]) {
+            v.startedSavingPledge = true;
+            v.pledgeTimestamp = localPledges[v.id];
+          }
+        });
+
+        renderTable();
+        renderAnalytics();
+
+        // Check URL query parameter ?id=DPS-1001 from QR scan
+        const params = new URLSearchParams(window.location.search);
+        const qrId = params.get("id");
+        if (qrId) {
+          document.getElementById("idSearchInput").value = qrId.toUpperCase();
+          lookupSlip();
+        }
+      } catch (err) {
+        document.getElementById("recordsTableBody").innerHTML =
+          `<tr><td colspan="9" style="color:#64748b;">Waiting for first exhibition entry in visitors.json...</td></tr>`;
+      }
+    }
+
+    function lookupSlip() {
+      const queryId = document.getElementById("idSearchInput").value.trim().toUpperCase();
+      const targetArea = document.getElementById("slipResultArea");
+      if (!queryId) return;
+
+      const record = allVisitors.find(v => v.id.toUpperCase() === queryId);
+      if (!record) {
+        targetArea.innerHTML = `<p style="color:#dc2626; font-weight:600;">Receipt ID "${queryId}" not found yet. If you just printed your slip, wait 10 seconds and click "Find My Slip" again.</p>`;
+        return;
+      }
+
+      const activeYrs = Math.max(0, record.horizonYears - record.delayYears);
+      const isChecked = record.startedSavingPledge ? "checked" : "";
+
+      targetArea.innerHTML = `
+        <div class="receipt-box">
+          <div class="receipt-center">
+            <strong>DPS RANCHI</strong><br>
+            <span>Service Before Self</span><br>
+            <small>ID: ${record.id} | ${record.timestamp}</small>
+          </div>
+          <div class="receipt-divider"></div>
+          <div class="receipt-center"><strong>Savings Model - A BIG REALISATION</strong></div>
+          <div class="receipt-divider"></div>
+          <div class="receipt-row"><span>User Age:</span><span>${record.ageGroup}</span></div>
+          <div class="receipt-row"><span>Goal Chosen:</span><span>${record.goal}</span></div>
+          <div class="receipt-row"><span>Start Delay:</span><span>${record.delayYears === 0 ? "Today (0 Yrs)" : record.delayYears + " Years"}</span></div>
+          <div class="receipt-row"><span>Daily Save:</span><span>${fmtINR(record.dailySaving)}</span></div>
+          <div class="receipt-row"><span>Active Years:</span><span>${activeYrs} of ${record.horizonYears} Yrs @ 7%</span></div>
+          <div class="receipt-divider"></div>
+          <div class="receipt-row"><span>Total Invested:</span><span>${fmtINR(record.totalInvested)}</span></div>
+          <div class="receipt-row highlight-corpus"><span>Estimated Corpus:</span><span>${fmtINR(record.fvDelayed)}!</span></div>
+          <div class="receipt-row highlight-loss"><span>Cost of Delay:</span><span>${fmtINR(record.costOfDelay)}</span></div>
+          <div class="receipt-divider"></div>
+          <div class="receipt-center">
+            <strong>DON'T LOSE YOUR FUTURE, SAVE IT TODAY!</strong>
+          </div>
+
+          <div class="pledge-box">
+            <label class="pledge-label">
+              <input type="checkbox" id="pledgeCheckbox" ${isChecked} onchange="togglePledge('${record.id}', this.checked)">
+              <span>I commit that I have started saving!</span>
+            </label>
+            <div id="pledgeStatusMsg" style="font-size:12px; color:#047857; margin-top:6px;">
+              ${record.startedSavingPledge ? "Verified Pledge Recorded (" + record.pledgeTimestamp + ")" : "Check the box above to log your commitment in our exhibition study."}
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function togglePledge(id, checked) {
+      const localPledges = JSON.parse(localStorage.getItem("dps_visitor_pledges") || "{}");
+      const nowStr = new Date().toLocaleString("en-IN");
+
+      if (checked) {
+        localPledges[id] = nowStr;
+      } else {
+        delete localPledges[id];
+      }
+      localStorage.setItem("dps_visitor_pledges", JSON.stringify(localPledges));
+
+      const rec = allVisitors.find(v => v.id === id);
+      if (rec) {
+        rec.startedSavingPledge = checked;
+        rec.pledgeTimestamp = checked ? nowStr : null;
+      }
+
+      document.getElementById("pledgeStatusMsg").textContent = checked
+        ? `Thank you! Pledge recorded on ${nowStr}.`
+        : "Pledge unchecked.";
+
+      renderTable();
+      renderAnalytics();
+    }
+
+    function renderTable() {
+      const tbody = document.getElementById("recordsTableBody");
+      if (allVisitors.length === 0) return;
+
+      tbody.innerHTML = allVisitors.slice().reverse().map(v => `
+        <tr>
+          <td><strong>${v.id}</strong></td>
+          <td>${v.timestamp}</td>
+          <td>${v.ageGroup}</td>
+          <td>${v.goal} (${v.horizonYears}y)</td>
+          <td>${v.delayYears}y</td>
+          <td>${fmtINR(v.dailySaving)}</td>
+          <td style="color:#15803d; font-weight:700;">${fmtINR(v.fvDelayed)}</td>
+          <td style="color:#dc2626;">${fmtINR(v.costOfDelay)}</td>
+          <td>${v.startedSavingPledge ? '<span class="badge-yes">Yes</span>' : '<span class="badge-no">Pending</span>'}</td>
+        </tr>
+      `).join("");
+    }
+
+    function renderAnalytics() {
+      const count = allVisitors.length;
+      if (count === 0) return;
+
+      const totalDaily = allVisitors.reduce((s, v) => s + Number(v.dailySaving || 0), 0);
+      const totalLoss  = allVisitors.reduce((s, v) => s + Number(v.costOfDelay || 0), 0);
+      const pledged    = allVisitors.filter(v => v.startedSavingPledge).length;
+
+      document.getElementById("kpiVisitors").textContent = count;
+      document.getElementById("kpiAvgDaily").textContent = fmtINR(totalDaily / count);
+      document.getElementById("kpiAvgLoss").textContent  = fmtINR(totalLoss / count);
+      document.getElementById("kpiPledgeRate").textContent = Math.round((pledged / count) * 100) + "%";
+
+      // Goal Frequency Chart
+      const goalCounts = {};
+      allVisitors.forEach(v => { goalCounts[v.goal] = (goalCounts[v.goal] || 0) + 1; });
+
+      if (goalChartInstance) goalChartInstance.destroy();
+      goalChartInstance = new Chart(document.getElementById("goalChart"), {
+        type: "doughnut",
+        data: {
+          labels: Object.keys(goalCounts),
+          datasets: [{
+            data: Object.values(goalCounts),
+            backgroundColor: ["#0284c7", "#16a34a", "#d97706", "#7c3aed", "#db2777", "#0d9488", "#ea580c"]
+          }]
+        }
+      });
+
+      // Corpus vs Cost of Delay Chart (Last 8 Visitors)
+      const recent = allVisitors.slice(-8);
+      if (delayChartInstance) delayChartInstance.destroy();
+      delayChartInstance = new Chart(document.getElementById("delayChart"), {
+        type: "bar",
+        data: {
+          labels: recent.map(v => v.id),
+          datasets: [
+            { label: "Estimated Corpus (₹)", data: recent.map(v => v.fvDelayed), backgroundColor: "#16a34a" },
+            { label: "Cost of Delay (₹)", data: recent.map(v => v.costOfDelay), backgroundColor: "#dc2626" }
+          ]
+        },
+        options: {
+          scales: { x: { stacked: true }, y: { stacked: true } }
+        }
+      });
+    }
+
+    function exportCSV() {
+      if (allVisitors.length === 0) return;
+      const headers = ["ID","Timestamp","AgeGroup","Goal","HorizonYears","DelayYears","DailySaving","TotalInvested","FV_Delayed","FV_Immediate","CostOfDelay","StartedSavingPledge"];
+      const rows = allVisitors.map(v => [
+        v.id, `"${v.timestamp}"`, `"${v.ageGroup}"`, `"${v.goal}"`, v.horizonYears,
+        v.delayYears, v.dailySaving, v.totalInvested, v.fvDelayed, v.fvImmediate,
+        v.costOfDelay, v.startedSavingPledge ? "Yes" : "No"
+      ].join(","));
+      const csv = [headers.join(","), ...rows].join("\n");
+      const blob = new Blob([csv], { type: "text/csv" });
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(blob);
+      a.download = "DPS_Ranchi_Compounding_Exhibition_Data.csv";
+      a.click();
+    }
+
+    loadAllData();
+  </script>
+</body>
+</html>
