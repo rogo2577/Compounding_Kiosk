@@ -160,5 +160,21 @@
     "startedSavingPledge": false,
     "pledgeTimestamp": null,
     "source": "Arduino Mega Kiosk"
+  },
+  {
+    "id": "DPS-1011",
+    "timestamp": "08/12/26 10:00",
+    "ageGroup": "49 Yrs (46+)",
+    "goal": "Retirement",
+    "horizonYears": 11,
+    "delayYears": 5,
+    "dailySaving": 2000,
+    "totalInvested": 4380000,
+    "fvDelayed": 5587438,
+    "fvImmediate": 12328581,
+    "costOfDelay": 6741143,
+    "startedSavingPledge": false,
+    "pledgeTimestamp": null,
+    "source": "Arduino Mega Kiosk"
   }
 ]
