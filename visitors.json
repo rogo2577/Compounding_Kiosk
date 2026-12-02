@@ -96,5 +96,21 @@
     "startedSavingPledge": false,
     "pledgeTimestamp": null,
     "source": "Arduino Mega Kiosk"
+  },
+  {
+    "id": "DPS-1007",
+    "timestamp": "08/12/26 10:00",
+    "ageGroup": "55 Yrs (46+)",
+    "goal": "Wedding",
+    "horizonYears": 3,
+    "delayYears": 1,
+    "dailySaving": 11111,
+    "totalInvested": 8111030,
+    "fvDelayed": 8982566,
+    "fvImmediate": 13950753,
+    "costOfDelay": 4968187,
+    "startedSavingPledge": false,
+    "pledgeTimestamp": null,
+    "source": "Arduino Mega Kiosk"
   }
 ]
