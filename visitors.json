@@ -256,5 +256,21 @@
     "startedSavingPledge": false,
     "pledgeTimestamp": null,
     "source": "Arduino Mega Kiosk"
+  },
+  {
+    "id": "DPS-1015",
+    "timestamp": "08/12/26 10:00",
+    "ageGroup": "44 Yrs (31-45)",
+    "goal": "Home repair",
+    "horizonYears": 5,
+    "delayYears": 2,
+    "dailySaving": 4555,
+    "totalInvested": 4987725,
+    "fvDelayed": 5719168,
+    "fvImmediate": 10230319,
+    "costOfDelay": 4511151,
+    "startedSavingPledge": false,
+    "pledgeTimestamp": null,
+    "source": "Arduino Mega Kiosk"
   }
 ]
