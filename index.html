@@ -5,6 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>DPS Ranchi — Compounding Kiosk & Behavioral Economics Lab</title>
   <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
   <style>
     :root {
       --primary: #0f172a;
@@ -202,7 +203,7 @@
     <!-- Tabs -->
     <div class="tabs">
       <button class="tab-btn active" onclick="switchTab('slipTab', this)">1. Visitor Slip & Saving Pledge</button>
-      <button class="tab-btn" onclick="switchTab('analyticsTab', this)">2. Analytics</button>
+      <button class="tab-btn" onclick="switchTab('analyticsTab', this)">2. Exhibition Analytics</button>
       <button class="tab-btn" onclick="switchTab('recordsTab', this)">3. Live Exhibition Log</button>
     </div>
 
@@ -220,7 +221,7 @@
       </div>
     </div>
 
-    <!-- TAB 2: ANALYTICS  -->
+    <!-- TAB 2: ANALYTICS -->
     <div id="analyticsTab" class="panel">
       <div class="kpi-grid">
         <div class="kpi">
@@ -253,7 +254,7 @@
       </div>
 
       <div class="card">
-        <h2>Portfolio Dataset Export & Research Notes</h2>
+        <h2>Dataset Export & Research Notes</h2>
         <p style="font-size:13.5px; color:#475569;">
           This experiment measures <strong>present bias</strong> and <strong>exponential-growth bias</strong> across four age cohorts (&lt;18, 18–30, 31–45, 46+) using a physical Arduino Mega 2560 kiosk and live GitHub telemetry.
         </p>
@@ -293,10 +294,11 @@
   </div>
 
   <script>
-    const GITHUB_USER = "rogo2577";
-    const REPO_NAME   = "Compounding_Kiosk";
-    const DATA_URL    = `https://raw.githubusercontent.com/${GITHUB_USER}/${REPO_NAME}/main/visitors.json`;
-    const COMMIT_URL  = `https://api.github.com/repos/${GITHUB_USER}/${REPO_NAME}/commits?path=visitors.json&per_page=1`;
+    const GITHUB_USER  = "rogo2577";
+    const REPO_NAME    = "Compounding_Kiosk";
+    const API_DATA_URL = `https://api.github.com/repos/${GITHUB_USER}/${REPO_NAME}/contents/visitors.json`;
+    const RAW_DATA_URL = `https://raw.githubusercontent.com/${GITHUB_USER}/${REPO_NAME}/main/visitors.json`;
+    const COMMIT_URL   = `https://api.github.com/repos/${GITHUB_USER}/${REPO_NAME}/commits?path=visitors.json&per_page=1`;
 
     let allVisitors = [];
     let goalChartInstance = null;
@@ -313,7 +315,6 @@
       return "₹ " + Math.round(Number(num || 0)).toLocaleString("en-IN");
     }
 
-    // Fetch GitHub Commit SHA for Authenticity Stamp
     async function fetchServerAuthenticity() {
       try {
         const res = await fetch(COMMIT_URL, { cache: "no-store" });
@@ -336,11 +337,24 @@
     async function loadAllData() {
       await fetchServerAuthenticity();
       try {
-        const res = await fetch(DATA_URL + "?t=" + Date.now(), { cache: "no-store" });
-        if (!res.ok) throw new Error("No visitor records found yet.");
-        allVisitors = await res.json();
+        let loaded = false;
+        const apiRes = await fetch(API_DATA_URL + "?t=" + Date.now(), {
+          headers: { "Accept": "application/vnd.github.v3+json" },
+          cache: "no-store"
+        });
+        if (apiRes.ok) {
+          const fileObj = await apiRes.json();
+          const decoded = decodeURIComponent(escape(atob(fileObj.content.replace(/\n/g, ""))));
+          allVisitors = JSON.parse(decoded);
+          loaded = true;
+        }
 
-        // Merge any visitor pledges saved on this device's browser
+        if (!loaded) {
+          const rawRes = await fetch(RAW_DATA_URL + "?t=" + Date.now(), { cache: "no-store" });
+          if (!rawRes.ok) throw new Error("No visitor records found yet.");
+          allVisitors = await rawRes.json();
+        }
+
         const localPledges = JSON.parse(localStorage.getItem("dps_visitor_pledges") || "{}");
         allVisitors.forEach(v => {
           if (localPledges[v.id]) {
@@ -352,11 +366,14 @@
         renderTable();
         renderAnalytics();
 
-        // Check URL query parameter ?id=DPS-1001 from QR scan
         const params = new URLSearchParams(window.location.search);
         const qrId = params.get("id");
         if (qrId) {
           document.getElementById("idSearchInput").value = qrId.toUpperCase();
+          lookupSlip();
+        } else if (allVisitors.length > 0 && !document.getElementById("idSearchInput").value) {
+          const latest = allVisitors[allVisitors.length - 1];
+          document.getElementById("idSearchInput").value = latest.id;
           lookupSlip();
         }
       } catch (err) {
@@ -372,12 +389,13 @@
 
       const record = allVisitors.find(v => v.id.toUpperCase() === queryId);
       if (!record) {
-        targetArea.innerHTML = `<p style="color:#dc2626; font-weight:600;">Receipt ID "${queryId}" not found yet. If you just printed your slip, wait 10 seconds and click "Find My Slip" again.</p>`;
+        targetArea.innerHTML = `<p style="color:#dc2626; font-weight:600;">Receipt ID "${queryId}" not found yet. Wait 5 seconds and click "Find My Slip" again.</p>`;
         return;
       }
 
       const activeYrs = Math.max(0, record.horizonYears - record.delayYears);
       const isChecked = record.startedSavingPledge ? "checked" : "";
+      const slipUrl = `https://${GITHUB_USER}.github.io/${REPO_NAME}/?id=${record.id}`;
 
       targetArea.innerHTML = `
         <div class="receipt-box">
@@ -402,6 +420,19 @@
           <div class="receipt-center">
             <strong>DON'T LOSE YOUR FUTURE, SAVE IT TODAY!</strong>
           </div>
+          <div class="receipt-divider"></div>
+
+          <!-- Footer: Govt Schemes on Left + Live QR Code on Right -->
+          <div style="display:flex; justify-content:space-between; align-items:center; gap:10px; margin-top:8px;">
+            <div style="font-size:11px; line-height:1.4;">
+              <strong>GOVT SAVING SCHEMES:</strong><br>
+              &bull; PPF (7.1% Tax-Free)<br>
+              &bull; Sukanya Samriddhi (8.2%)<br>
+              &bull; Senior Citizen (8.2%)<br>
+              <span style="color:#92400e; font-weight:700;">ID: ${record.id}</span>
+            </div>
+            <div id="onlineSlipQr" style="background:#fff; padding:5px; border:1px solid #d97706; border-radius:4px; min-width:94px; min-height:94px;"></div>
+          </div>
 
           <div class="pledge-box">
             <label class="pledge-label">
@@ -414,6 +445,15 @@
           </div>
         </div>
       `;
+
+      const qrContainer = document.getElementById("onlineSlipQr");
+      qrContainer.innerHTML = "";
+      new QRCode(qrContainer, {
+        text: slipUrl,
+        width: 84,
+        height: 84,
+        correctLevel: QRCode.CorrectLevel.M
+      });
     }
 
     function togglePledge(id, checked) {
@@ -473,7 +513,6 @@
       document.getElementById("kpiAvgLoss").textContent  = fmtINR(totalLoss / count);
       document.getElementById("kpiPledgeRate").textContent = Math.round((pledged / count) * 100) + "%";
 
-      // Goal Frequency Chart
       const goalCounts = {};
       allVisitors.forEach(v => { goalCounts[v.goal] = (goalCounts[v.goal] || 0) + 1; });
 
@@ -489,7 +528,6 @@
         }
       });
 
-      // Corpus vs Cost of Delay Chart (Last 8 Visitors)
       const recent = allVisitors.slice(-8);
       if (delayChartInstance) delayChartInstance.destroy();
       delayChartInstance = new Chart(document.getElementById("delayChart"), {
