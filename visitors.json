@@ -288,5 +288,21 @@
     "startedSavingPledge": false,
     "pledgeTimestamp": null,
     "source": "Arduino Mega Kiosk"
+  },
+  {
+    "id": "DPS-W1006",
+    "timestamp": "04/12/26 20:48",
+    "ageGroup": "48 Yrs (46+)",
+    "goal": "Retirement",
+    "horizonYears": 12,
+    "delayYears": 0,
+    "dailySaving": 200,
+    "totalInvested": 876000,
+    "fvDelayed": 1397267,
+    "fvImmediate": 1397267,
+    "costOfDelay": 0,
+    "startedSavingPledge": false,
+    "pledgeTimestamp": null,
+    "source": "Laptop Backup GUI"
   }
 ]
