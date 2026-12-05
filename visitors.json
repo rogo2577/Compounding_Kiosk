@@ -438,5 +438,22 @@
     "startedSavingPledge": false,
     "pledgeTimestamp": null,
     "source": "Arduino Mega Kiosk"
+  },
+  {
+    "id": "DPS-W1008",
+    "name": "tung sahur",
+    "timestamp": "06/12/26 01:55",
+    "ageGroup": "21 Yrs (18-30)",
+    "goal": "Home",
+    "horizonYears": 13,
+    "delayYears": 0,
+    "dailySaving": 2000,
+    "totalInvested": 9490000,
+    "fvDelayed": 15731856,
+    "fvImmediate": 15731856,
+    "costOfDelay": 0,
+    "startedSavingPledge": false,
+    "pledgeTimestamp": null,
+    "source": "Laptop Backup GUI"
   }
 ]
