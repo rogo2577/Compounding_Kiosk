@@ -38,7 +38,6 @@
 
     .container { max-width: 1080px; margin: 20px auto; padding: 0 16px 40px; }
 
-    /* Authenticity Banner */
     .auth-bar {
       background: #ffffff;
       border: 1px solid #cbd5e1;
@@ -55,7 +54,6 @@
     }
     .auth-bar code { background: #f1f5f9; padding: 2px 6px; border-radius: 4px; font-weight: 600; }
 
-    /* Navigation Tabs */
     .tabs {
       display: flex;
       gap: 8px;
@@ -92,7 +90,6 @@
     }
     .card h2 { margin: 0 0 12px; font-size: 18px; color: var(--primary); }
 
-    /* Slip Lookup & Pledge Card */
     .search-row { display: flex; gap: 10px; margin-bottom: 16px; flex-wrap: wrap; }
     .search-row input {
       flex: 1;
@@ -152,7 +149,6 @@
     }
     .pledge-label input[type="checkbox"] { width: 20px; height: 20px; accent-color: #16a34a; }
 
-    /* KPI Grid */
     .kpi-grid {
       display: grid;
       grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
@@ -175,7 +171,6 @@
       margin-bottom: 18px;
     }
 
-    /* Data Table */
     .table-wrap { overflow-x: auto; }
     table { width: 100%; border-collapse: collapse; font-size: 13px; }
     th, td { padding: 10px 12px; border-bottom: 1px solid var(--border); text-align: left; }
@@ -193,14 +188,12 @@
   </header>
 
   <div class="container">
-    <!-- Server & Authenticity Telemetry Bar -->
     <div class="auth-bar" id="authBar">
       <span><strong>Server Source:</strong> <code>github.com/rogo2577/Compounding_Kiosk</code></span>
       <span><strong>Latest Commit SHA:</strong> <code id="commitSha">Verifying...</code></span>
       <span><strong>Last Synced:</strong> <code id="lastSyncTime">Loading...</code></span>
     </div>
 
-    <!-- Tabs -->
     <div class="tabs">
       <button class="tab-btn active" onclick="switchTab('slipTab', this)">1. Visitor Slip & Saving Pledge</button>
       <button class="tab-btn" onclick="switchTab('analyticsTab', this)">2. Exhibition Analytics</button>
@@ -274,6 +267,7 @@
             <thead>
               <tr>
                 <th>Receipt ID</th>
+                <th>Visitor Name</th>
                 <th>Timestamp</th>
                 <th>Age Cohort</th>
                 <th>Goal (Horizon)</th>
@@ -285,7 +279,7 @@
               </tr>
             </thead>
             <tbody id="recordsTableBody">
-              <tr><td colspan="9">Loading records from GitHub...</td></tr>
+              <tr><td colspan="10">Loading records from GitHub...</td></tr>
             </tbody>
           </table>
         </div>
@@ -378,7 +372,7 @@
         }
       } catch (err) {
         document.getElementById("recordsTableBody").innerHTML =
-          `<tr><td colspan="9" style="color:#64748b;">Waiting for first exhibition entry in visitors.json...</td></tr>`;
+          `<tr><td colspan="10" style="color:#64748b;">Waiting for first exhibition entry in visitors.json...</td></tr>`;
       }
     }
 
@@ -396,6 +390,7 @@
       const activeYrs = Math.max(0, record.horizonYears - record.delayYears);
       const isChecked = record.startedSavingPledge ? "checked" : "";
       const slipUrl = `https://${GITHUB_USER}.github.io/${REPO_NAME}/?id=${record.id}`;
+      const visitorName = record.name || "Visitor";
 
       targetArea.innerHTML = `
         <div class="receipt-box">
@@ -407,6 +402,7 @@
           <div class="receipt-divider"></div>
           <div class="receipt-center"><strong>Savings Model - A BIG REALISATION</strong></div>
           <div class="receipt-divider"></div>
+          <div class="receipt-row"><span>Name:</span><strong>${visitorName}</strong></div>
           <div class="receipt-row"><span>User Age:</span><span>${record.ageGroup}</span></div>
           <div class="receipt-row"><span>Goal Chosen:</span><span>${record.goal}</span></div>
           <div class="receipt-row"><span>Start Delay:</span><span>${record.delayYears === 0 ? "Today (0 Yrs)" : record.delayYears + " Years"}</span></div>
@@ -422,7 +418,6 @@
           </div>
           <div class="receipt-divider"></div>
 
-          <!-- Footer: Govt Schemes on Left + Live QR Code on Right -->
           <div style="display:flex; justify-content:space-between; align-items:center; gap:10px; margin-top:8px;">
             <div style="font-size:11px; line-height:1.4;">
               <strong>GOVT SAVING SCHEMES:</strong><br>
@@ -488,6 +483,7 @@
       tbody.innerHTML = allVisitors.slice().reverse().map(v => `
         <tr>
           <td><strong>${v.id}</strong></td>
+          <td>${v.name || "Visitor"}</td>
           <td>${v.timestamp}</td>
           <td>${v.ageGroup}</td>
           <td>${v.goal} (${v.horizonYears}y)</td>
@@ -533,7 +529,7 @@
       delayChartInstance = new Chart(document.getElementById("delayChart"), {
         type: "bar",
         data: {
-          labels: recent.map(v => v.id),
+          labels: recent.map(v => v.name && v.name !== "Visitor" ? `${v.name} (${v.id})` : v.id),
           datasets: [
             { label: "Estimated Corpus (₹)", data: recent.map(v => v.fvDelayed), backgroundColor: "#16a34a" },
             { label: "Cost of Delay (₹)", data: recent.map(v => v.costOfDelay), backgroundColor: "#dc2626" }
@@ -547,9 +543,9 @@
 
     function exportCSV() {
       if (allVisitors.length === 0) return;
-      const headers = ["ID","Timestamp","AgeGroup","Goal","HorizonYears","DelayYears","DailySaving","TotalInvested","FV_Delayed","FV_Immediate","CostOfDelay","StartedSavingPledge"];
+      const headers = ["ID","VisitorName","Timestamp","AgeGroup","Goal","HorizonYears","DelayYears","DailySaving","TotalInvested","FV_Delayed","FV_Immediate","CostOfDelay","StartedSavingPledge"];
       const rows = allVisitors.map(v => [
-        v.id, `"${v.timestamp}"`, `"${v.ageGroup}"`, `"${v.goal}"`, v.horizonYears,
+        v.id, `"${v.name || "Visitor"}"`, `"${v.timestamp}"`, `"${v.ageGroup}"`, `"${v.goal}"`, v.horizonYears,
         v.delayYears, v.dailySaving, v.totalInvested, v.fvDelayed, v.fvImmediate,
         v.costOfDelay, v.startedSavingPledge ? "Yes" : "No"
       ].join(","));
