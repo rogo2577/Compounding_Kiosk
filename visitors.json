@@ -336,5 +336,22 @@
     "startedSavingPledge": false,
     "pledgeTimestamp": null,
     "source": "Laptop Backup GUI"
+  },
+  {
+    "id": "DPS-1018",
+    "name": "Visitor",
+    "timestamp": "05/12/26 11:46",
+    "ageGroup": "31 Yrs (31-45)",
+    "goal": "Home repair",
+    "horizonYears": 5,
+    "delayYears": 0,
+    "dailySaving": 1000,
+    "totalInvested": 1825000,
+    "fvDelayed": 2245953,
+    "fvImmediate": 2245953,
+    "costOfDelay": 0,
+    "startedSavingPledge": false,
+    "pledgeTimestamp": null,
+    "source": "Arduino Mega Kiosk"
   }
 ]
