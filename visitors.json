@@ -353,5 +353,22 @@
     "startedSavingPledge": false,
     "pledgeTimestamp": null,
     "source": "Arduino Mega Kiosk"
+  },
+  {
+    "id": "DPS-1019",
+    "name": "Rohit",
+    "timestamp": "05/12/26 16:01",
+    "ageGroup": "87 Yrs (46+)",
+    "goal": "Retirement",
+    "horizonYears": 3,
+    "delayYears": 9,
+    "dailySaving": 9,
+    "totalInvested": 0,
+    "fvDelayed": 0,
+    "fvImmediate": 11300,
+    "costOfDelay": 11300,
+    "startedSavingPledge": false,
+    "pledgeTimestamp": null,
+    "source": "Arduino Mega Kiosk"
   }
 ]
