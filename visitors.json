@@ -421,5 +421,22 @@
     "startedSavingPledge": false,
     "pledgeTimestamp": null,
     "source": "Arduino Mega Kiosk"
+  },
+  {
+    "id": "DPS-1024",
+    "name": "Visitor",
+    "timestamp": "06/12/26 00:29",
+    "ageGroup": "15 Yrs (Under 18)",
+    "goal": "Phone",
+    "horizonYears": 2,
+    "delayYears": 2,
+    "dailySaving": 500,
+    "totalInvested": 0,
+    "fvDelayed": 0,
+    "fvImmediate": 404219,
+    "costOfDelay": 404219,
+    "startedSavingPledge": false,
+    "pledgeTimestamp": null,
+    "source": "Arduino Mega Kiosk"
   }
 ]
