@@ -304,5 +304,21 @@
     "startedSavingPledge": false,
     "pledgeTimestamp": null,
     "source": "Laptop Backup GUI"
+  },
+  {
+    "id": "DPS-1017",
+    "timestamp": "05/12/26 09:35",
+    "ageGroup": "17 Yrs (Under 18)",
+    "goal": "Phone",
+    "horizonYears": 2,
+    "delayYears": 1,
+    "dailySaving": 50,
+    "totalInvested": 18250,
+    "fvDelayed": 19527,
+    "fvImmediate": 40421,
+    "costOfDelay": 20894,
+    "startedSavingPledge": false,
+    "pledgeTimestamp": null,
+    "source": "Arduino Mega Kiosk"
   }
 ]
