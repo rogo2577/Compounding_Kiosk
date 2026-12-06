@@ -595,8 +595,8 @@
     "fvDelayed": 558743,
     "fvImmediate": 558743,
     "costOfDelay": 0,
-    "startedSavingPledge": false,
-    "pledgeTimestamp": null,
+    "startedSavingPledge": true,
+    "pledgeTimestamp": "7/12/2026, 12:36:18 am",
     "source": "Arduino Mega Kiosk"
   },
   {
