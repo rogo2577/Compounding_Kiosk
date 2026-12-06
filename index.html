@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>DPS Ranchi — Compounding Kiosk & Behavioral Economics Lab</title>
+  <title>DPS Ranchi — Compounding Kiosk & Behavioral Finance Analytics</title>
   <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
   <style>
@@ -36,7 +36,7 @@
     header .motto { font-size: 13px; color: #93c5fd; margin-top: 2px; font-weight: 600; }
     header .sub { font-size: 12px; color: #cbd5e1; margin-top: 6px; }
 
-    .container { max-width: 1120px; margin: 20px auto; padding: 0 16px 40px; }
+    .container { max-width: 1180px; margin: 20px auto; padding: 0 16px 40px; }
 
     .auth-bar {
       background: #ffffff;
@@ -88,7 +88,31 @@
       border: 1px solid var(--border);
       margin-bottom: 18px;
     }
-    .card h2 { margin: 0 0 12px; font-size: 18px; color: var(--primary); }
+    .card h2 { margin: 0 0 12px; font-size: 17px; color: var(--primary); }
+
+    /* Filter Bar */
+    .filter-bar {
+      background: #ffffff;
+      border: 1px solid #cbd5e1;
+      border-radius: 10px;
+      padding: 14px 16px;
+      margin-bottom: 18px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      align-items: flex-end;
+    }
+    .filter-item { display: flex; flex-direction: column; gap: 4px; min-width: 150px; flex: 1; }
+    .filter-item label { font-size: 11px; font-weight: 700; text-transform: uppercase; color: #475569; }
+    .filter-item select {
+      padding: 8px 10px;
+      border: 1px solid #cbd5e1;
+      border-radius: 6px;
+      font-size: 13px;
+      font-weight: 600;
+      background: #f8fafc;
+      color: #0f172a;
+    }
 
     .search-row { display: flex; gap: 10px; margin-bottom: 16px; flex-wrap: wrap; }
     .search-row input {
@@ -101,16 +125,18 @@
       text-transform: uppercase;
     }
     .btn {
-      padding: 10px 18px;
+      padding: 9px 16px;
       background: var(--accent);
       color: #fff;
       border: none;
       border-radius: 8px;
       font-weight: 600;
       cursor: pointer;
-      font-size: 14px;
+      font-size: 13.5px;
     }
     .btn:hover { background: #0369a1; }
+    .btn-secondary { background: #475569; }
+    .btn-secondary:hover { background: #334155; }
     .btn-success { background: var(--success); }
     .btn-success:hover { background: #15803d; }
 
@@ -151,32 +177,49 @@
 
     .kpi-grid {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
-      gap: 14px;
+      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+      gap: 12px;
       margin-bottom: 18px;
     }
     .kpi {
       background: #ffffff;
       border: 1px solid var(--border);
       border-radius: 10px;
-      padding: 16px;
+      padding: 14px 16px;
     }
-    .kpi .label { font-size: 12px; color: #64748b; text-transform: uppercase; font-weight: 700; }
-    .kpi .val { font-size: 24px; font-weight: 800; color: var(--primary); margin-top: 4px; }
+    .kpi .label { font-size: 11px; color: #64748b; text-transform: uppercase; font-weight: 700; }
+    .kpi .val { font-size: 22px; font-weight: 800; color: var(--primary); margin-top: 4px; }
+    .kpi .sub-kpi { font-size: 11.5px; color: #64748b; margin-top: 2px; }
 
-    .charts-grid {
+    .charts-grid-3 {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
-      gap: 18px;
+      grid-template-columns: repeat(auto-fit, minmax(290px, 1fr));
+      gap: 16px;
       margin-bottom: 18px;
     }
+    .charts-grid-2 {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(340px, 1fr));
+      gap: 16px;
+      margin-bottom: 18px;
+    }
+    .chart-box { position: relative; height: 240px; width: 100%; }
 
     .table-wrap { overflow-x: auto; }
     table { width: 100%; border-collapse: collapse; font-size: 13px; }
-    th, td { padding: 10px 10px; border-bottom: 1px solid var(--border); text-align: left; }
+    th, td { padding: 9px 10px; border-bottom: 1px solid var(--border); text-align: left; }
     th { background: #f8fafc; font-weight: 700; color: #334155; }
+    tr.seg-group-header td {
+      background: #e2e8f0;
+      font-weight: 800;
+      color: #0f172a;
+      font-size: 12px;
+      text-transform: uppercase;
+      letter-spacing: 0.4px;
+    }
     .badge-yes { background: #dcfce7; color: #166534; padding: 3px 8px; border-radius: 99px; font-weight: 700; font-size: 11px; }
-    .badge-no { background: #f1f5f9; color: #475569; padding: 3px 8px; border-radius: 99px; font-weight: 600; font-size: 11px; }
+    .badge-no { background: #fee2e2; color: #991b1b; padding: 3px 8px; border-radius: 99px; font-weight: 700; font-size: 11px; }
+    .badge-pend { background: #f1f5f9; color: #475569; padding: 3px 8px; border-radius: 99px; font-weight: 600; font-size: 11px; }
   </style>
 </head>
 <body>
@@ -196,7 +239,7 @@
 
     <div class="tabs">
       <button class="tab-btn active" onclick="switchTab('slipTab', this)">1. Visitor Slip & Saving Pledge</button>
-      <button class="tab-btn" onclick="switchTab('analyticsTab', this)">2. Exhibition Analytics</button>
+      <button class="tab-btn" onclick="switchTab('analyticsTab', this)">2. Behavioral & Segmented Analytics</button>
       <button class="tab-btn" onclick="switchTab('recordsTab', this)">3. Live Exhibition Log</button>
     </div>
 
@@ -214,44 +257,150 @@
       </div>
     </div>
 
-    <!-- TAB 2: ANALYTICS -->
+    <!-- TAB 2: BEHAVIORAL & SEGMENTED ANALYTICS -->
     <div id="analyticsTab" class="panel">
+
+      <!-- MULTI-DIMENSIONAL SEGMENT FILTER BAR -->
+      <div class="filter-bar">
+        <div class="filter-item">
+          <label>Q1. Saves Money?</label>
+          <select id="fSave" onchange="applyAnalyticsFilters()">
+            <option value="ALL">All Visitors</option>
+            <option value="Yes">Yes (Saves)</option>
+            <option value="No">No (Does Not Save)</option>
+          </select>
+        </div>
+        <div class="filter-item">
+          <label>Q2. Extra Money Action</label>
+          <select id="fExtra" onchange="applyAnalyticsFilters()">
+            <option value="ALL">All Actions</option>
+            <option value="Spend">Spend</option>
+            <option value="Save">Save</option>
+            <option value="Invest">Invest</option>
+          </select>
+        </div>
+        <div class="filter-item">
+          <label>Q3. Knows Compounding?</label>
+          <select id="fComp" onchange="applyAnalyticsFilters()">
+            <option value="ALL">All Visitors</option>
+            <option value="Yes">Yes (Knows)</option>
+            <option value="No">No (Unaware)</option>
+          </select>
+        </div>
+        <div class="filter-item">
+          <label>Q4. Life Goal Category</label>
+          <select id="fGoal" onchange="applyAnalyticsFilters()">
+            <option value="ALL">All Goals</option>
+            <option value="Education / Career">Education / Career (22)</option>
+            <option value="Marriage">Marriage (30)</option>
+            <option value="Home">Home (40)</option>
+            <option value="Child Education">Child Education (50)</option>
+            <option value="Retirement">Retirement (60)</option>
+            <option value="Health Care">Health Care (70)</option>
+            <option value="Grandchildren Support">Grandchildren Support (80)</option>
+          </select>
+        </div>
+        <div class="filter-item">
+          <label>QR Pledge Status</label>
+          <select id="fPledge" onchange="applyAnalyticsFilters()">
+            <option value="ALL">All Statuses</option>
+            <option value="Yes">Pledged (Committed)</option>
+            <option value="No">Not Yet Pledged</option>
+          </select>
+        </div>
+        <div>
+          <button class="btn btn-secondary" onclick="resetFilters()">Reset Filters</button>
+        </div>
+      </div>
+
+      <!-- 6 CORE KPI CARDS -->
       <div class="kpi-grid">
         <div class="kpi">
-          <div class="label">Total Exhibition Participants</div>
+          <div class="label">Filtered Participants</div>
           <div class="val" id="kpiVisitors">0</div>
+          <div class="sub-kpi" id="kpiVisitorsSub">of 0 total records</div>
         </div>
         <div class="kpi">
-          <div class="label">Avg. Daily Saving Committed</div>
+          <div class="label">Existing Savers (Q1)</div>
+          <div class="val" style="color:#0284c7;" id="kpiSaveRate">0%</div>
+          <div class="sub-kpi" id="kpiSaveSub">0 Yes / 0 No</div>
+        </div>
+        <div class="kpi">
+          <div class="label">Know Compounding (Q3)</div>
+          <div class="val" style="color:#7c3aed;" id="kpiCompRate">0%</div>
+          <div class="sub-kpi" id="kpiCompSub">0 Yes / 0 No</div>
+        </div>
+        <div class="kpi">
+          <div class="label">Avg. Daily Save (Q5)</div>
           <div class="val" id="kpiAvgDaily">₹ 0</div>
+          <div class="sub-kpi" id="kpiAvgDelay">Avg Delay: 0.0 yrs</div>
         </div>
         <div class="kpi">
-          <div class="label">Avg. Cost of Delay (7% Start)</div>
+          <div class="label">Avg. Cost of Delay</div>
           <div class="val" style="color:#dc2626;" id="kpiAvgLoss">₹ 0</div>
+          <div class="sub-kpi">7.0% Start-of-Year</div>
         </div>
         <div class="kpi">
-          <div class="label">Action Pledge Rate</div>
+          <div class="label">QR Pledge Rate</div>
           <div class="val" style="color:#16a34a;" id="kpiPledgeRate">0%</div>
+          <div class="sub-kpi" id="kpiPledgeSub">0 Pledged / 0 Pending</div>
         </div>
       </div>
 
-      <div class="charts-grid">
+      <!-- ROW 1 CHARTS: Q1, Q2, Q3 BEHAVIORAL SURVEY -->
+      <div class="charts-grid-3">
         <div class="card">
-          <h2>Life-Stage Goal Distribution</h2>
-          <canvas id="goalChart"></canvas>
+          <h2>Q1. Do They Save Money?</h2>
+          <div class="chart-box"><canvas id="saveChart"></canvas></div>
         </div>
         <div class="card">
-          <h2>Immediate Corpus vs. Cost of Delay (₹)</h2>
-          <canvas id="delayChart"></canvas>
+          <h2>Q2. Extra Money: Spend / Save / Invest</h2>
+          <div class="chart-box"><canvas id="extraChart"></canvas></div>
+        </div>
+        <div class="card">
+          <h2>Q3. Do They Know Compounding?</h2>
+          <div class="chart-box"><canvas id="compChart"></canvas></div>
         </div>
       </div>
 
+      <!-- ROW 2 CHARTS: GOALS & PLEDGE CONVERSION -->
+      <div class="charts-grid-2">
+        <div class="card">
+          <h2>Q4. Life-Stage Goal Distribution</h2>
+          <div class="chart-box"><canvas id="goalChart"></canvas></div>
+        </div>
+        <div class="card">
+          <h2>Pledged vs. Not Pledged by Extra Money Habit</h2>
+          <div class="chart-box"><canvas id="pledgeSegmentChart"></canvas></div>
+        </div>
+      </div>
+
+      <!-- FULL SEGMENTED COHORT TABLE -->
       <div class="card">
-        <h2>Dataset Export & Research Notes</h2>
-        <p style="font-size:13.5px; color:#475569;">
-          Measures baseline saving habits (Q1), extra-money allocation (Q2: Spend/Save/Invest), compounding awareness (Q3), and present bias across age-mapped life goals (Q4–Q6) using Start-of-Year compounding at 7.0% p.a.
-        </p>
-        <button class="btn btn-success" onclick="exportCSV()">Download Full Dataset (CSV)</button>
+        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-bottom:12px;">
+          <h2 style="margin:0;">Segmented Cohort Breakdown (Across Every Category)</h2>
+          <button class="btn btn-success" onclick="exportCSV()">Download Filtered Dataset (CSV)</button>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Segment Category</th>
+                <th>Participants</th>
+                <th>Share (%)</th>
+                <th>Avg. Daily Save</th>
+                <th>Avg. Delay</th>
+                <th>Avg. Est. Corpus</th>
+                <th>Avg. Cost of Delay</th>
+                <th>Pledged (Yes / No)</th>
+                <th>Pledge Rate</th>
+              </tr>
+            </thead>
+            <tbody id="segmentTableBody">
+              <tr><td colspan="9">Loading segment analytics...</td></tr>
+            </tbody>
+          </table>
+        </div>
       </div>
     </div>
 
@@ -267,12 +416,12 @@
             <thead>
               <tr>
                 <th>ID</th>
-                <th>Save?</th>
-                <th>Extra ₹</th>
-                <th>Know Comp?</th>
-                <th>Age &rarr; Goal (Target)</th>
-                <th>Delay</th>
-                <th>Daily Save</th>
+                <th>Q1: Save?</th>
+                <th>Q2: Extra ₹</th>
+                <th>Q3: Comp?</th>
+                <th>Q4: Age &rarr; Goal</th>
+                <th>Q6: Delay</th>
+                <th>Q5: Daily Save</th>
                 <th>Est. Corpus</th>
                 <th>Cost of Delay</th>
                 <th>Pledged?</th>
@@ -295,8 +444,13 @@
     const COMMIT_URL   = `https://api.github.com/repos/${GITHUB_USER}/${REPO_NAME}/commits?path=visitors.json&per_page=1`;
 
     let allVisitors = [];
-    let goalChartInstance = null;
-    let delayChartInstance = null;
+    let filteredVisitors = [];
+
+    let saveChartInst = null;
+    let extraChartInst = null;
+    let compChartInst = null;
+    let goalChartInst = null;
+    let pledgeSegChartInst = null;
 
     function switchTab(tabId, btnEl) {
       document.querySelectorAll(".panel").forEach(p => p.classList.remove("active"));
@@ -355,10 +509,14 @@
             v.startedSavingPledge = true;
             v.pledgeTimestamp = localPledges[v.id];
           }
+          // Normalize legacy records if any
+          v.savesHabit = v.savesHabit || "Unknown";
+          v.extraMoneyAction = v.extraMoneyAction || "Unknown";
+          v.knowsCompounding = v.knowsCompounding || "Unknown";
         });
 
         renderTable();
-        renderAnalytics();
+        applyAnalyticsFilters();
 
         const params = new URLSearchParams(window.location.search);
         const qrId = params.get("id");
@@ -468,7 +626,242 @@
         : "Pledge unchecked.";
 
       renderTable();
-      renderAnalytics();
+      applyAnalyticsFilters();
+    }
+
+    function resetFilters() {
+      document.getElementById("fSave").value = "ALL";
+      document.getElementById("fExtra").value = "ALL";
+      document.getElementById("fComp").value = "ALL";
+      document.getElementById("fGoal").value = "ALL";
+      document.getElementById("fPledge").value = "ALL";
+      applyAnalyticsFilters();
+    }
+
+    function applyAnalyticsFilters() {
+      const fSave   = document.getElementById("fSave").value;
+      const fExtra  = document.getElementById("fExtra").value;
+      const fComp   = document.getElementById("fComp").value;
+      const fGoal   = document.getElementById("fGoal").value;
+      const fPledge = document.getElementById("fPledge").value;
+
+      filteredVisitors = allVisitors.filter(v => {
+        if (fSave !== "ALL" && v.savesHabit !== fSave) return false;
+        if (fExtra !== "ALL" && v.extraMoneyAction !== fExtra) return false;
+        if (fComp !== "ALL" && v.knowsCompounding !== fComp) return false;
+        if (fGoal !== "ALL" && v.goal !== fGoal) return false;
+        if (fPledge === "Yes" && !v.startedSavingPledge) return false;
+        if (fPledge === "No" && v.startedSavingPledge) return false;
+        return true;
+      });
+
+      renderAnalytics(filteredVisitors);
+    }
+
+    function renderAnalytics(list) {
+      const count = list.length;
+      const totalAll = allVisitors.length;
+
+      document.getElementById("kpiVisitors").textContent = count;
+      document.getElementById("kpiVisitorsSub").textContent = `of ${totalAll} total records`;
+
+      if (count === 0) {
+        document.getElementById("kpiSaveRate").textContent = "0%";
+        document.getElementById("kpiSaveSub").textContent = "0 Yes / 0 No";
+        document.getElementById("kpiCompRate").textContent = "0%";
+        document.getElementById("kpiCompSub").textContent = "0 Yes / 0 No";
+        document.getElementById("kpiAvgDaily").textContent = "₹ 0";
+        document.getElementById("kpiAvgDelay").textContent = "Avg Delay: 0.0 yrs";
+        document.getElementById("kpiAvgLoss").textContent = "₹ 0";
+        document.getElementById("kpiPledgeRate").textContent = "0%";
+        document.getElementById("kpiPledgeSub").textContent = "0 Pledged / 0 Pending";
+        document.getElementById("segmentTableBody").innerHTML = `<tr><td colspan="9" style="color:#64748b;">No records match the active filter selection.</td></tr>`;
+        return;
+      }
+
+      const saveYes = list.filter(v => v.savesHabit === "Yes").length;
+      const saveNo  = list.filter(v => v.savesHabit === "No").length;
+      const compYes = list.filter(v => v.knowsCompounding === "Yes").length;
+      const compNo  = list.filter(v => v.knowsCompounding === "No").length;
+      const pledgedYes = list.filter(v => v.startedSavingPledge).length;
+      const pledgedNo  = count - pledgedYes;
+
+      const totalDaily = list.reduce((s, v) => s + Number(v.dailySaving || 0), 0);
+      const totalDelay = list.reduce((s, v) => s + Number(v.delayYears || 0), 0);
+      const totalLoss  = list.reduce((s, v) => s + Number(v.costOfDelay || 0), 0);
+
+      document.getElementById("kpiSaveRate").textContent = Math.round((saveYes / count) * 100) + "%";
+      document.getElementById("kpiSaveSub").textContent = `${saveYes} Yes / ${saveNo} No`;
+
+      document.getElementById("kpiCompRate").textContent = Math.round((compYes / count) * 100) + "%";
+      document.getElementById("kpiCompSub").textContent = `${compYes} Yes / ${compNo} No`;
+
+      document.getElementById("kpiAvgDaily").textContent = fmtINR(totalDaily / count);
+      document.getElementById("kpiAvgDelay").textContent = `Avg Delay: ${(totalDelay / count).toFixed(1)} yrs`;
+
+      document.getElementById("kpiAvgLoss").textContent = fmtINR(totalLoss / count);
+
+      document.getElementById("kpiPledgeRate").textContent = Math.round((pledgedYes / count) * 100) + "%";
+      document.getElementById("kpiPledgeSub").textContent = `${pledgedYes} Pledged / ${pledgedNo} Pending`;
+
+      // 1. Q1 Save Chart
+      if (saveChartInst) saveChartInst.destroy();
+      saveChartInst = new Chart(document.getElementById("saveChart"), {
+        type: "doughnut",
+        data: {
+          labels: ["Yes (Saves)", "No (Doesn't Save)"],
+          datasets: [{ data: [saveYes, saveNo], backgroundColor: ["#16a34a", "#dc2626"] }]
+        },
+        options: { maintainAspectRatio: false }
+      });
+
+      // 2. Q2 Extra Money Chart (Spend / Save / Invest)
+      const extraSpend  = list.filter(v => v.extraMoneyAction === "Spend").length;
+      const extraSave   = list.filter(v => v.extraMoneyAction === "Save").length;
+      const extraInvest = list.filter(v => v.extraMoneyAction === "Invest").length;
+
+      if (extraChartInst) extraChartInst.destroy();
+      extraChartInst = new Chart(document.getElementById("extraChart"), {
+        type: "doughnut",
+        data: {
+          labels: ["Spend", "Save", "Invest"],
+          datasets: [{ data: [extraSpend, extraSave, extraInvest], backgroundColor: ["#f59e0b", "#0284c7", "#16a34a"] }]
+        },
+        options: { maintainAspectRatio: false }
+      });
+
+      // 3. Q3 Knows Compounding Chart
+      if (compChartInst) compChartInst.destroy();
+      compChartInst = new Chart(document.getElementById("compChart"), {
+        type: "doughnut",
+        data: {
+          labels: ["Yes (Knows)", "No (Unaware)"],
+          datasets: [{ data: [compYes, compNo], backgroundColor: ["#7c3aed", "#94a3b8"] }]
+        },
+        options: { maintainAspectRatio: false }
+      });
+
+      // 4. Q4 Goal Distribution Chart
+      const goalCounts = {};
+      list.forEach(v => { goalCounts[v.goal] = (goalCounts[v.goal] || 0) + 1; });
+
+      if (goalChartInst) goalChartInst.destroy();
+      goalChartInst = new Chart(document.getElementById("goalChart"), {
+        type: "bar",
+        data: {
+          labels: Object.keys(goalCounts),
+          datasets: [{
+            label: "Participants",
+            data: Object.values(goalCounts),
+            backgroundColor: "#0284c7"
+          }]
+        },
+        options: { maintainAspectRatio: false, plugins: { legend: { display: false } } }
+      });
+
+      // 5. Pledged vs Not Pledged across Extra Money Habits (Spend / Save / Invest)
+      const habits = ["Spend", "Save", "Invest"];
+      const pledgedByHabit = habits.map(h => list.filter(v => v.extraMoneyAction === h && v.startedSavingPledge).length);
+      const unpledgedByHabit = habits.map(h => list.filter(v => v.extraMoneyAction === h && !v.startedSavingPledge).length);
+
+      if (pledgeSegChartInst) pledgeSegChartInst.destroy();
+      pledgeSegChartInst = new Chart(document.getElementById("pledgeSegmentChart"), {
+        type: "bar",
+        data: {
+          labels: habits,
+          datasets: [
+            { label: "Pledged (Yes)", data: pledgedByHabit, backgroundColor: "#16a34a" },
+            { label: "Not Pledged (No)", data: unpledgedByHabit, backgroundColor: "#cbd5e1" }
+          ]
+        },
+        options: {
+          maintainAspectRatio: false,
+          scales: { x: { stacked: true }, y: { stacked: true, beginAtZero: true } }
+        }
+      });
+
+      renderSegmentTable(list);
+    }
+
+    function buildSegmentRow(label, subset, parentTotal) {
+      const n = subset.length;
+      const share = parentTotal > 0 ? Math.round((n / parentTotal) * 100) : 0;
+      if (n === 0) {
+        return `<tr>
+          <td>${label}</td>
+          <td>0</td>
+          <td>0%</td>
+          <td>—</td>
+          <td>—</td>
+          <td>—</td>
+          <td>—</td>
+          <td>0 Yes / 0 No</td>
+          <td>0%</td>
+        </tr>`;
+      }
+      const avgDaily  = subset.reduce((s, v) => s + Number(v.dailySaving || 0), 0) / n;
+      const avgDelay  = subset.reduce((s, v) => s + Number(v.delayYears || 0), 0) / n;
+      const avgCorpus = subset.reduce((s, v) => s + Number(v.fvDelayed || 0), 0) / n;
+      const avgLoss   = subset.reduce((s, v) => s + Number(v.costOfDelay || 0), 0) / n;
+      const pYes      = subset.filter(v => v.startedSavingPledge).length;
+      const pNo       = n - pYes;
+      const pRate     = Math.round((pYes / n) * 100);
+
+      return `<tr>
+        <td><strong>${label}</strong></td>
+        <td>${n}</td>
+        <td>${share}%</td>
+        <td>${fmtINR(avgDaily)}</td>
+        <td>${avgDelay.toFixed(1)} yrs</td>
+        <td style="color:#15803d; font-weight:700;">${fmtINR(avgCorpus)}</td>
+        <td style="color:#dc2626;">${fmtINR(avgLoss)}</td>
+        <td>${pYes} Yes / ${pNo} No</td>
+        <td><span class="${pRate >= 50 ? 'badge-yes' : 'badge-pend'}">${pRate}%</span></td>
+      </tr>`;
+    }
+
+    function renderSegmentTable(list) {
+      const tbody = document.getElementById("segmentTableBody");
+      const total = list.length;
+      let html = "";
+
+      // Section 1: Q1 Saving Habit
+      html += `<tr class="seg-group-header"><td colspan="9">Segment 1: Do They Save Money? (Q1)</td></tr>`;
+      html += buildSegmentRow("Q1: Yes — Already Saves Money", list.filter(v => v.savesHabit === "Yes"), total);
+      html += buildSegmentRow("Q1: No — Does Not Save Money", list.filter(v => v.savesHabit === "No"), total);
+
+      // Section 2: Q2 Extra Money Behaviour
+      html += `<tr class="seg-group-header"><td colspan="9">Segment 2: What Do They Do With Extra Money? (Q2)</td></tr>`;
+      html += buildSegmentRow("Q2: Spend Extra Money", list.filter(v => v.extraMoneyAction === "Spend"), total);
+      html += buildSegmentRow("Q2: Save Extra Money", list.filter(v => v.extraMoneyAction === "Save"), total);
+      html += buildSegmentRow("Q2: Invest Extra Money", list.filter(v => v.extraMoneyAction === "Invest"), total);
+
+      // Section 3: Q3 Compounding Literacy
+      html += `<tr class="seg-group-header"><td colspan="9">Segment 3: Do They Know Compounding? (Q3)</td></tr>`;
+      html += buildSegmentRow("Q3: Yes — Knows Compounding", list.filter(v => v.knowsCompounding === "Yes"), total);
+      html += buildSegmentRow("Q3: No — Unaware of Compounding", list.filter(v => v.knowsCompounding === "No"), total);
+
+      // Section 4: Pledge Conversion Status
+      html += `<tr class="seg-group-header"><td colspan="9">Segment 4: Post-Slip Action Pledge Status (QR Verification)</td></tr>`;
+      html += buildSegmentRow("Pledged: Yes (Committed to Saving)", list.filter(v => v.startedSavingPledge), total);
+      html += buildSegmentRow("Pledged: No (Not Yet Committed)", list.filter(v => !v.startedSavingPledge), total);
+
+      // Section 5: Age-Mapped Life Goals
+      html += `<tr class="seg-group-header"><td colspan="9">Segment 5: Life-Stage Goals (Q4 — Age + 5 Mapping)</td></tr>`;
+      const allGoals = [
+        "Education / Career",
+        "Marriage",
+        "Home",
+        "Child Education",
+        "Retirement",
+        "Health Care",
+        "Grandchildren Support"
+      ];
+      allGoals.forEach(g => {
+        html += buildSegmentRow(`Goal: ${g}`, list.filter(v => v.goal === g), total);
+      });
+
+      tbody.innerHTML = html;
     }
 
     function renderTable() {
@@ -478,66 +871,24 @@
       tbody.innerHTML = allVisitors.slice().reverse().map(v => `
         <tr>
           <td><strong>${v.id}</strong></td>
-          <td>${v.savesHabit || "-"}</td>
-          <td>${v.extraMoneyAction || "-"}</td>
-          <td>${v.knowsCompounding || "-"}</td>
+          <td>${v.savesHabit === "Yes" ? '<span class="badge-yes">Yes</span>' : '<span class="badge-no">No</span>'}</td>
+          <td><strong>${v.extraMoneyAction}</strong></td>
+          <td>${v.knowsCompounding === "Yes" ? '<span class="badge-yes">Yes</span>' : '<span class="badge-no">No</span>'}</td>
           <td>${v.age ? v.age + "y" : v.ageGroup} &rarr; ${v.goal} (${v.horizonYears}y)</td>
           <td>${v.delayYears}y</td>
           <td>${fmtINR(v.dailySaving)}</td>
           <td style="color:#15803d; font-weight:700;">${fmtINR(v.fvDelayed)}</td>
           <td style="color:#dc2626;">${fmtINR(v.costOfDelay)}</td>
-          <td>${v.startedSavingPledge ? '<span class="badge-yes">Yes</span>' : '<span class="badge-no">Pending</span>'}</td>
+          <td>${v.startedSavingPledge ? '<span class="badge-yes">Yes</span>' : '<span class="badge-pend">No</span>'}</td>
         </tr>
       `).join("");
     }
 
-    function renderAnalytics() {
-      const count = allVisitors.length;
-      if (count === 0) return;
-
-      const totalDaily = allVisitors.reduce((s, v) => s + Number(v.dailySaving || 0), 0);
-      const totalLoss  = allVisitors.reduce((s, v) => s + Number(v.costOfDelay || 0), 0);
-      const pledged    = allVisitors.filter(v => v.startedSavingPledge).length;
-
-      document.getElementById("kpiVisitors").textContent = count;
-      document.getElementById("kpiAvgDaily").textContent = fmtINR(totalDaily / count);
-      document.getElementById("kpiAvgLoss").textContent  = fmtINR(totalLoss / count);
-      document.getElementById("kpiPledgeRate").textContent = Math.round((pledged / count) * 100) + "%";
-
-      const goalCounts = {};
-      allVisitors.forEach(v => { goalCounts[v.goal] = (goalCounts[v.goal] || 0) + 1; });
-
-      if (goalChartInstance) goalChartInstance.destroy();
-      goalChartInstance = new Chart(document.getElementById("goalChart"), {
-        type: "doughnut",
-        data: {
-          labels: Object.keys(goalCounts),
-          datasets: [{
-            data: Object.values(goalCounts),
-            backgroundColor: ["#0284c7", "#16a34a", "#d97706", "#7c3aed", "#db2777", "#0d9488", "#ea580c"]
-          }]
-        }
-      });
-
-      const recent = allVisitors.slice(-8);
-      if (delayChartInstance) delayChartInstance.destroy();
-      delayChartInstance = new Chart(document.getElementById("delayChart"), {
-        type: "bar",
-        data: {
-          labels: recent.map(v => v.id),
-          datasets: [
-            { label: "Estimated Corpus (₹)", data: recent.map(v => v.fvDelayed), backgroundColor: "#16a34a" },
-            { label: "Cost of Delay (₹)", data: recent.map(v => v.costOfDelay), backgroundColor: "#dc2626" }
-          ]
-        },
-        options: { scales: { x: { stacked: true }, y: { stacked: true } } }
-      });
-    }
-
     function exportCSV() {
-      if (allVisitors.length === 0) return;
-      const headers = ["ID","Timestamp","SavesHabit","ExtraMoney","KnowsCompounding","Age","Goal","GoalAge","HorizonYears","DelayYears","DailySaving","TotalInvested","FV_Delayed","FV_Immediate","CostOfDelay","StartedSavingPledge"];
-      const rows = allVisitors.map(v => [
+      const exportList = filteredVisitors.length > 0 ? filteredVisitors : allVisitors;
+      if (exportList.length === 0) return;
+      const headers = ["ID","Timestamp","Q1_SavesHabit","Q2_ExtraMoney","Q3_KnowsCompounding","Q4_Age","MappedGoal","GoalAge","HorizonYears","Q6_DelayYears","Q5_DailySaving","TotalInvested","FV_Delayed_StartOfYr","FV_Immediate_StartOfYr","CostOfDelay","StartedSavingPledge"];
+      const rows = exportList.map(v => [
         v.id, `"${v.timestamp}"`, `"${v.savesHabit || ""}"`, `"${v.extraMoneyAction || ""}"`, `"${v.knowsCompounding || ""}"`,
         v.age || "", `"${v.goal}"`, v.goalAge || "", v.horizonYears,
         v.delayYears, v.dailySaving, v.totalInvested, v.fvDelayed, v.fvImmediate,
@@ -547,7 +898,7 @@
       const blob = new Blob([csv], { type: "text/csv" });
       const a = document.createElement("a");
       a.href = URL.createObjectURL(blob);
-      a.download = "DPS_Ranchi_Compounding_Exhibition_Data.csv";
+      a.download = "DPS_Ranchi_Segmented_Exhibition_Data.csv";
       a.click();
     }
 
