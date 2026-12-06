@@ -36,7 +36,7 @@
     header .motto { font-size: 13px; color: #93c5fd; margin-top: 2px; font-weight: 600; }
     header .sub { font-size: 12px; color: #cbd5e1; margin-top: 6px; }
 
-    .container { max-width: 1080px; margin: 20px auto; padding: 0 16px 40px; }
+    .container { max-width: 1120px; margin: 20px auto; padding: 0 16px 40px; }
 
     .auth-bar {
       background: #ffffff;
@@ -173,7 +173,7 @@
 
     .table-wrap { overflow-x: auto; }
     table { width: 100%; border-collapse: collapse; font-size: 13px; }
-    th, td { padding: 10px 12px; border-bottom: 1px solid var(--border); text-align: left; }
+    th, td { padding: 10px 10px; border-bottom: 1px solid var(--border); text-align: left; }
     th { background: #f8fafc; font-weight: 700; color: #334155; }
     .badge-yes { background: #dcfce7; color: #166534; padding: 3px 8px; border-radius: 99px; font-weight: 700; font-size: 11px; }
     .badge-no { background: #f1f5f9; color: #475569; padding: 3px 8px; border-radius: 99px; font-weight: 600; font-size: 11px; }
@@ -209,7 +209,7 @@
           <button class="btn" onclick="lookupSlip()">Find My Slip</button>
         </div>
         <div id="slipResultArea">
-          <p style="color:#64748b; font-size:14px;">Scan the QR code on your printed slip or type your Receipt ID above to view your compounding projection and record your saving pledge.</p>
+          <p style="color:#64748b; font-size:14px;">Scan the QR code on your printed slip or type your Receipt ID above to view your start-of-year compounding projection and record your saving pledge.</p>
         </div>
       </div>
     </div>
@@ -226,7 +226,7 @@
           <div class="val" id="kpiAvgDaily">₹ 0</div>
         </div>
         <div class="kpi">
-          <div class="label">Avg. Cost of Delay (7% p.a.)</div>
+          <div class="label">Avg. Cost of Delay (7% Start)</div>
           <div class="val" style="color:#dc2626;" id="kpiAvgLoss">₹ 0</div>
         </div>
         <div class="kpi">
@@ -237,7 +237,7 @@
 
       <div class="charts-grid">
         <div class="card">
-          <h2>Goal Selection Distribution</h2>
+          <h2>Life-Stage Goal Distribution</h2>
           <canvas id="goalChart"></canvas>
         </div>
         <div class="card">
@@ -249,7 +249,7 @@
       <div class="card">
         <h2>Dataset Export & Research Notes</h2>
         <p style="font-size:13.5px; color:#475569;">
-          This experiment measures <strong>present bias</strong> and <strong>exponential-growth bias</strong> across four age cohorts (&lt;18, 18–30, 31–45, 46+) using a physical Arduino Mega 2560 kiosk and live GitHub telemetry.
+          Measures baseline saving habits (Q1), extra-money allocation (Q2: Spend/Save/Invest), compounding awareness (Q3), and present bias across age-mapped life goals (Q4–Q6) using Start-of-Year compounding at 7.0% p.a.
         </p>
         <button class="btn btn-success" onclick="exportCSV()">Download Full Dataset (CSV)</button>
       </div>
@@ -266,11 +266,11 @@
           <table>
             <thead>
               <tr>
-                <th>Receipt ID</th>
-                <th>Visitor Name</th>
-                <th>Timestamp</th>
-                <th>Age Cohort</th>
-                <th>Goal (Horizon)</th>
+                <th>ID</th>
+                <th>Save?</th>
+                <th>Extra ₹</th>
+                <th>Know Comp?</th>
+                <th>Age &rarr; Goal (Target)</th>
                 <th>Delay</th>
                 <th>Daily Save</th>
                 <th>Est. Corpus</th>
@@ -390,7 +390,6 @@
       const activeYrs = Math.max(0, record.horizonYears - record.delayYears);
       const isChecked = record.startedSavingPledge ? "checked" : "";
       const slipUrl = `https://${GITHUB_USER}.github.io/${REPO_NAME}/?id=${record.id}`;
-      const visitorName = record.name || "Visitor";
 
       targetArea.innerHTML = `
         <div class="receipt-box">
@@ -402,12 +401,11 @@
           <div class="receipt-divider"></div>
           <div class="receipt-center"><strong>Savings Model - A BIG REALISATION</strong></div>
           <div class="receipt-divider"></div>
-          <div class="receipt-row"><span>Name:</span><strong>${visitorName}</strong></div>
-          <div class="receipt-row"><span>User Age:</span><span>${record.ageGroup}</span></div>
-          <div class="receipt-row"><span>Goal Chosen:</span><span>${record.goal}</span></div>
+          <div class="receipt-row"><span>User Age:</span><span>${record.age ? record.age + " Yrs" : record.ageGroup}</span></div>
+          <div class="receipt-row"><span>Life Goal:</span><span>${record.goal} ${record.goalAge ? "(Age " + record.goalAge + ")" : ""}</span></div>
           <div class="receipt-row"><span>Start Delay:</span><span>${record.delayYears === 0 ? "Today (0 Yrs)" : record.delayYears + " Years"}</span></div>
           <div class="receipt-row"><span>Daily Save:</span><span>${fmtINR(record.dailySaving)}</span></div>
-          <div class="receipt-row"><span>Active Years:</span><span>${activeYrs} of ${record.horizonYears} Yrs @ 7%</span></div>
+          <div class="receipt-row"><span>Active Years:</span><span>${activeYrs} of ${record.horizonYears} Yrs @ 7% (Start)</span></div>
           <div class="receipt-divider"></div>
           <div class="receipt-row"><span>Total Invested:</span><span>${fmtINR(record.totalInvested)}</span></div>
           <div class="receipt-row highlight-corpus"><span>Estimated Corpus:</span><span>${fmtINR(record.fvDelayed)}!</span></div>
@@ -455,11 +453,8 @@
       const localPledges = JSON.parse(localStorage.getItem("dps_visitor_pledges") || "{}");
       const nowStr = new Date().toLocaleString("en-IN");
 
-      if (checked) {
-        localPledges[id] = nowStr;
-      } else {
-        delete localPledges[id];
-      }
+      if (checked) localPledges[id] = nowStr;
+      else delete localPledges[id];
       localStorage.setItem("dps_visitor_pledges", JSON.stringify(localPledges));
 
       const rec = allVisitors.find(v => v.id === id);
@@ -483,10 +478,10 @@
       tbody.innerHTML = allVisitors.slice().reverse().map(v => `
         <tr>
           <td><strong>${v.id}</strong></td>
-          <td>${v.name || "Visitor"}</td>
-          <td>${v.timestamp}</td>
-          <td>${v.ageGroup}</td>
-          <td>${v.goal} (${v.horizonYears}y)</td>
+          <td>${v.savesHabit || "-"}</td>
+          <td>${v.extraMoneyAction || "-"}</td>
+          <td>${v.knowsCompounding || "-"}</td>
+          <td>${v.age ? v.age + "y" : v.ageGroup} &rarr; ${v.goal} (${v.horizonYears}y)</td>
           <td>${v.delayYears}y</td>
           <td>${fmtINR(v.dailySaving)}</td>
           <td style="color:#15803d; font-weight:700;">${fmtINR(v.fvDelayed)}</td>
@@ -529,23 +524,22 @@
       delayChartInstance = new Chart(document.getElementById("delayChart"), {
         type: "bar",
         data: {
-          labels: recent.map(v => v.name && v.name !== "Visitor" ? `${v.name} (${v.id})` : v.id),
+          labels: recent.map(v => v.id),
           datasets: [
             { label: "Estimated Corpus (₹)", data: recent.map(v => v.fvDelayed), backgroundColor: "#16a34a" },
             { label: "Cost of Delay (₹)", data: recent.map(v => v.costOfDelay), backgroundColor: "#dc2626" }
           ]
         },
-        options: {
-          scales: { x: { stacked: true }, y: { stacked: true } }
-        }
+        options: { scales: { x: { stacked: true }, y: { stacked: true } } }
       });
     }
 
     function exportCSV() {
       if (allVisitors.length === 0) return;
-      const headers = ["ID","VisitorName","Timestamp","AgeGroup","Goal","HorizonYears","DelayYears","DailySaving","TotalInvested","FV_Delayed","FV_Immediate","CostOfDelay","StartedSavingPledge"];
+      const headers = ["ID","Timestamp","SavesHabit","ExtraMoney","KnowsCompounding","Age","Goal","GoalAge","HorizonYears","DelayYears","DailySaving","TotalInvested","FV_Delayed","FV_Immediate","CostOfDelay","StartedSavingPledge"];
       const rows = allVisitors.map(v => [
-        v.id, `"${v.name || "Visitor"}"`, `"${v.timestamp}"`, `"${v.ageGroup}"`, `"${v.goal}"`, v.horizonYears,
+        v.id, `"${v.timestamp}"`, `"${v.savesHabit || ""}"`, `"${v.extraMoneyAction || ""}"`, `"${v.knowsCompounding || ""}"`,
+        v.age || "", `"${v.goal}"`, v.goalAge || "", v.horizonYears,
         v.delayYears, v.dailySaving, v.totalInvested, v.fvDelayed, v.fvImmediate,
         v.costOfDelay, v.startedSavingPledge ? "Yes" : "No"
       ].join(","));
