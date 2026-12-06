@@ -493,5 +493,26 @@
     "startedSavingPledge": false,
     "pledgeTimestamp": null,
     "source": "Arduino Mega Kiosk"
+  },
+  {
+    "id": "DPS-1029",
+    "timestamp": "06/12/26 20:27",
+    "savesHabit": "No",
+    "extraMoneyAction": "Spend",
+    "knowsCompounding": "No",
+    "age": 41,
+    "ageGroup": "41 Yrs (Goal Age 50)",
+    "goal": "Child Education",
+    "goalAge": 50,
+    "horizonYears": 9,
+    "delayYears": 0,
+    "dailySaving": 2000,
+    "totalInvested": 6570000,
+    "fvDelayed": 9356014,
+    "fvImmediate": 9356014,
+    "costOfDelay": 0,
+    "startedSavingPledge": false,
+    "pledgeTimestamp": null,
+    "source": "Arduino Mega Kiosk"
   }
 ]
