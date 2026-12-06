@@ -90,7 +90,6 @@
     }
     .card h2 { margin: 0 0 12px; font-size: 17px; color: var(--primary); }
 
-    /* Filter Bar */
     .filter-bar {
       background: #f8fafc;
       border: 1px solid #cbd5e1;
@@ -136,6 +135,7 @@
       font-size: 13.5px;
     }
     .btn:hover { background: #0369a1; }
+    .btn:disabled { background: #94a3b8; cursor: not-allowed; }
     .btn-secondary { background: #475569; width: 100%; }
     .btn-secondary:hover { background: #334155; }
     .btn-success { background: var(--success); }
@@ -159,9 +159,9 @@
 
     .pledge-box {
       margin-top: 16px;
-      padding: 14px;
+      padding: 16px;
       background: #ecfdf5;
-      border: 1px solid #6ee7b7;
+      border: 1.5px solid #34d399;
       border-radius: 8px;
       font-family: 'Segoe UI', sans-serif;
     }
@@ -174,7 +174,65 @@
       color: #065f46;
       cursor: pointer;
     }
-    .pledge-label input[type="checkbox"] { width: 20px; height: 20px; accent-color: #16a34a; }
+    .pledge-label input[type="checkbox"] { width: 22px; height: 22px; accent-color: #16a34a; cursor: pointer; }
+    .pledge-submit-btn {
+      width: 100%;
+      margin-top: 12px;
+      padding: 12px 16px;
+      background: #16a34a;
+      color: #ffffff;
+      border: none;
+      border-radius: 8px;
+      font-size: 15px;
+      font-weight: 700;
+      cursor: pointer;
+      box-shadow: 0 2px 6px rgba(22, 163, 74, 0.3);
+    }
+    .pledge-submit-btn:hover { background: #15803d; }
+    .pledge-submit-btn:disabled { background: #9ca3af; box-shadow: none; cursor: not-allowed; }
+
+    /* THANK YOU POPUP MODAL */
+    .modal-backdrop {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.65);
+      z-index: 9999;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal-card {
+      background: #ffffff;
+      max-width: 400px;
+      width: 100%;
+      border-radius: 14px;
+      padding: 26px 22px;
+      text-align: center;
+      box-shadow: 0 20px 40px rgba(0,0,0,0.25);
+      border-top: 6px solid #16a34a;
+      animation: popIn 0.2s ease-out;
+    }
+    @keyframes popIn {
+      from { transform: scale(0.9); opacity: 0; }
+      to { transform: scale(1); opacity: 1; }
+    }
+    .modal-icon {
+      width: 56px;
+      height: 56px;
+      border-radius: 50%;
+      background: #dcfce7;
+      color: #16a34a;
+      font-size: 30px;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin: 0 auto 12px;
+    }
+    .modal-card h3 { margin: 0 0 8px; font-size: 21px; color: #0f172a; }
+    .modal-card p { margin: 0 0 18px; font-size: 14px; color: #475569; line-height: 1.55; }
 
     .kpi-grid {
       display: grid;
@@ -253,12 +311,12 @@
           <button class="btn" onclick="lookupSlip()">Find My Slip</button>
         </div>
         <div id="slipResultArea">
-          <p style="color:#64748b; font-size:14px;">Scan the QR code on your printed slip or type your Receipt ID above to view your start-of-year compounding projection and record your saving pledge.</p>
+          <p style="color:#64748b; font-size:14px;">Scan the QR code on your printed slip or type your Receipt ID above to view your start-of-year compounding projection and submit your saving pledge.</p>
         </div>
       </div>
     </div>
 
-    <!-- TAB 2: BEHAVIORAL & SEGMENTED ANALYTICS (COHORT FILTERS ONLY) -->
+    <!-- TAB 2: BEHAVIORAL & SEGMENTED ANALYTICS -->
     <div id="analyticsTab" class="panel">
       <div class="filter-bar">
         <div class="filter-item">
@@ -312,7 +370,6 @@
         </div>
       </div>
 
-      <!-- 6 CORE KPI CARDS -->
       <div class="kpi-grid">
         <div class="kpi">
           <div class="label">Filtered Participants</div>
@@ -346,7 +403,6 @@
         </div>
       </div>
 
-      <!-- ROW 1 CHARTS: Q1, Q2, Q3 BEHAVIORAL SURVEY -->
       <div class="charts-grid-3">
         <div class="card">
           <h2>Q1. Do They Save Money?</h2>
@@ -362,7 +418,6 @@
         </div>
       </div>
 
-      <!-- ROW 2 CHARTS: GOALS & PLEDGE CONVERSION -->
       <div class="charts-grid-2">
         <div class="card">
           <h2>Q4. Life-Stage Goal Distribution</h2>
@@ -374,7 +429,6 @@
         </div>
       </div>
 
-      <!-- FULL SEGMENTED COHORT TABLE -->
       <div class="card">
         <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-bottom:12px;">
           <h2 style="margin:0;">Segmented Cohort Breakdown (Across Every Category)</h2>
@@ -403,18 +457,17 @@
       </div>
     </div>
 
-    <!-- TAB 3: LIVE EXHIBITION LOG (DATEWISE FILTERING ONLY HERE) -->
+    <!-- TAB 3: LIVE EXHIBITION LOG (DATEWISE FILTERING) -->
     <div id="recordsTab" class="panel">
       <div class="card">
         <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-bottom:14px;">
           <h2 style="margin:0;">Authenticated Exhibition Log (<span id="logCountLabel">0</span> of <span id="logTotalLabel">0</span>)</h2>
           <div style="display:flex; gap:8px; flex-wrap:wrap;">
             <button class="btn btn-success" onclick="exportFilteredLogCSV()">Export Filtered Log (CSV)</button>
-            <button class="btn" onclick="loadAllData()">Refresh Data</button>
+            <button class="btn" onclick="loadAllData(false)">Refresh Data</button>
           </div>
         </div>
 
-        <!-- DATEWISE FILTER CONTROLS -->
         <div class="filter-bar">
           <div class="filter-item">
             <label>Select Exhibition Date</label>
@@ -461,9 +514,22 @@
     </div>
   </div>
 
+  <!-- THANK YOU POPUP MODAL -->
+  <div class="modal-backdrop" id="thankYouModal" onclick="if(event.target===this) closeThankYouModal()">
+    <div class="modal-card">
+      <div class="modal-icon">&#10003;</div>
+      <h3>Thank You for Your Pledge!</h3>
+      <p id="thankYouModalText">Your commitment to start saving has been recorded in our DPS Ranchi exhibition database.</p>
+      <button class="btn btn-success" style="width:100%; padding:11px;" onclick="closeThankYouModal()">Done</button>
+    </div>
+  </div>
+
   <script>
-    const GITHUB_USER  = "rogo2577";
-    const REPO_NAME    = "Compounding_Kiosk";
+    const GITHUB_USER         = "rogo2577";
+    const REPO_NAME           = "Compounding_Kiosk";
+    // Paste a Fine-Grained Token scoped ONLY to Contents: Read & Write on Compounding_Kiosk:
+    const GITHUB_PLEDGE_TOKEN = "PASTE_FINE_GRAINED_REPO_TOKEN_HERE";
+
     const API_DATA_URL = `https://api.github.com/repos/${GITHUB_USER}/${REPO_NAME}/contents/visitors.json`;
     const RAW_DATA_URL = `https://raw.githubusercontent.com/${GITHUB_USER}/${REPO_NAME}/main/visitors.json`;
     const COMMIT_URL   = `https://api.github.com/repos/${GITHUB_USER}/${REPO_NAME}/commits?path=visitors.json&per_page=1`;
@@ -489,7 +555,10 @@
       return "₹ " + Math.round(Number(num || 0)).toLocaleString("en-IN");
     }
 
-    // Parses timestamp "DD/MM/YY HH:MM" or "DD/MM/YYYY HH:MM" -> { displayDate: "DD/MM/YYYY", isoDate: "YYYY-MM-DD" }
+    function closeThankYouModal() {
+      document.getElementById("thankYouModal").classList.remove("open");
+    }
+
     function parseRecordDate(ts) {
       if (!ts) return { displayDate: "Unknown", isoDate: "" };
       const datePart = ts.trim().split(" ")[0];
@@ -548,8 +617,8 @@
       }
     }
 
-    async function loadAllData() {
-      await fetchServerAuthenticity();
+    async function loadAllData(isSilentRefresh = false) {
+      if (!isSilentRefresh) await fetchServerAuthenticity();
       try {
         let loaded = false;
         const apiRes = await fetch(API_DATA_URL + "?t=" + Date.now(), {
@@ -571,7 +640,7 @@
 
         const localPledges = JSON.parse(localStorage.getItem("dps_visitor_pledges") || "{}");
         allVisitors.forEach(v => {
-          if (localPledges[v.id]) {
+          if (localPledges[v.id] && !v.startedSavingPledge) {
             v.startedSavingPledge = true;
             v.pledgeTimestamp = localPledges[v.id];
           }
@@ -584,23 +653,27 @@
         applyLogDateFilters();
         applyAnalyticsFilters();
 
-        const params = new URLSearchParams(window.location.search);
-        const qrId = params.get("id");
-        if (qrId) {
-          document.getElementById("idSearchInput").value = qrId.toUpperCase();
-          lookupSlip();
-        } else if (allVisitors.length > 0 && !document.getElementById("idSearchInput").value) {
-          const latest = allVisitors[allVisitors.length - 1];
-          document.getElementById("idSearchInput").value = latest.id;
-          lookupSlip();
+        if (!isSilentRefresh) {
+          const params = new URLSearchParams(window.location.search);
+          const qrId = params.get("id");
+          if (qrId) {
+            document.getElementById("idSearchInput").value = qrId.toUpperCase();
+            lookupSlip();
+          } else if (allVisitors.length > 0 && !document.getElementById("idSearchInput").value) {
+            const latest = allVisitors[allVisitors.length - 1];
+            document.getElementById("idSearchInput").value = latest.id;
+            lookupSlip();
+          }
         }
       } catch (err) {
-        document.getElementById("recordsTableBody").innerHTML =
-          `<tr><td colspan="11" style="color:#64748b;">Waiting for first exhibition entry in visitors.json...</td></tr>`;
+        if (!isSilentRefresh) {
+          document.getElementById("recordsTableBody").innerHTML =
+            `<tr><td colspan="11" style="color:#64748b;">Waiting for first exhibition entry in visitors.json...</td></tr>`;
+        }
       }
     }
 
-    // ==================== TAB 1: SLIP LOOKUP & PLEDGE ====================
+    // ==================== TAB 1: SLIP LOOKUP & GITHUB PLEDGE ====================
     function lookupSlip() {
       const queryId = document.getElementById("idSearchInput").value.trim().toUpperCase();
       const targetArea = document.getElementById("slipResultArea");
@@ -654,11 +727,14 @@
 
           <div class="pledge-box">
             <label class="pledge-label">
-              <input type="checkbox" id="pledgeCheckbox" ${isChecked} onchange="togglePledge('${record.id}', this.checked)">
+              <input type="checkbox" id="pledgeCheckbox" ${isChecked}>
               <span>I commit that I have started saving!</span>
             </label>
-            <div id="pledgeStatusMsg" style="font-size:12px; color:#047857; margin-top:6px;">
-              ${record.startedSavingPledge ? "Verified Pledge Recorded (" + record.pledgeTimestamp + ")" : "Check the box above to log your commitment in our exhibition study."}
+            <button type="button" class="pledge-submit-btn" id="submitPledgeBtn" onclick="submitPledgeToGitHub('${record.id}')">
+              ${record.startedSavingPledge ? "Update / Submit My Pledge" : "Submit My Pledge"}
+            </button>
+            <div id="pledgeStatusMsg" style="font-size:12px; color:#047857; margin-top:8px; font-weight:600;">
+              ${record.startedSavingPledge ? "Verified Pledge on GitHub (" + record.pledgeTimestamp + ")" : "Tick the checkbox above and tap Submit My Pledge."}
             </div>
           </div>
         </div>
@@ -674,26 +750,103 @@
       });
     }
 
-    function togglePledge(id, checked) {
-      const localPledges = JSON.parse(localStorage.getItem("dps_visitor_pledges") || "{}");
-      const nowStr = new Date().toLocaleString("en-IN");
+    async function submitPledgeToGitHub(id) {
+      const checkbox = document.getElementById("pledgeCheckbox");
+      const statusMsg = document.getElementById("pledgeStatusMsg");
+      const btn = document.getElementById("submitPledgeBtn");
 
-      if (checked) localPledges[id] = nowStr;
-      else delete localPledges[id];
+      if (!checkbox.checked) {
+        statusMsg.style.color = "#dc2626";
+        statusMsg.textContent = "Please tick the checkbox first before submitting your pledge.";
+        return;
+      }
+
+      const nowStr = new Date().toLocaleString("en-IN");
+      btn.disabled = true;
+      btn.textContent = "Saving Pledge to GitHub...";
+      statusMsg.style.color = "#0369a1";
+      statusMsg.textContent = "Syncing with GitHub database...";
+
+      // Save locally immediately
+      const localPledges = JSON.parse(localStorage.getItem("dps_visitor_pledges") || "{}");
+      localPledges[id] = nowStr;
       localStorage.setItem("dps_visitor_pledges", JSON.stringify(localPledges));
 
       const rec = allVisitors.find(v => v.id === id);
       if (rec) {
-        rec.startedSavingPledge = checked;
-        rec.pledgeTimestamp = checked ? nowStr : null;
+        rec.startedSavingPledge = true;
+        rec.pledgeTimestamp = nowStr;
       }
 
-      document.getElementById("pledgeStatusMsg").textContent = checked
-        ? `Thank you! Pledge recorded on ${nowStr}.`
-        : "Pledge unchecked.";
+      const token = GITHUB_PLEDGE_TOKEN.trim();
+      if (!token || token === "PASTE_FINE_GRAINED_REPO_TOKEN_HERE") {
+        statusMsg.style.color = "#dc2626";
+        statusMsg.textContent = "Missing GITHUB_PLEDGE_TOKEN in index.html — paste your repo token to sync across devices.";
+        btn.disabled = false;
+        btn.textContent = "Submit My Pledge";
+        return;
+      }
 
-      applyLogDateFilters();
-      applyAnalyticsFilters();
+      try {
+        const headers = {
+          "Authorization": `token ${token}`,
+          "Accept": "application/vnd.github.v3+json",
+          "Content-Type": "application/json"
+        };
+
+        // Retry up to 3 times in case two visitors submit pledges at the exact same second
+        let saved = false;
+        for (let attempt = 0; attempt < 3 && !saved; attempt++) {
+          const getRes = await fetch(API_DATA_URL + "?t=" + Date.now(), { headers, cache: "no-store" });
+          if (!getRes.ok) throw new Error(`GitHub read error (${getRes.status})`);
+
+          const fileData = await getRes.json();
+          const decoded = decodeURIComponent(escape(atob(fileData.content.replace(/\n/g, ""))));
+          const latestRecords = JSON.parse(decoded);
+
+          const target = latestRecords.find(v => v.id.toUpperCase() === id.toUpperCase());
+          if (!target) throw new Error(`Record ${id} not found in visitors.json`);
+
+          target.startedSavingPledge = true;
+          target.pledgeTimestamp = nowStr;
+
+          const encodedContent = btoa(unescape(encodeURIComponent(JSON.stringify(latestRecords, null, 2))));
+          const putRes = await fetch(API_DATA_URL, {
+            method: "PUT",
+            headers,
+            body: JSON.stringify({
+              message: `Visitor pledge confirmed for ${id}`,
+              content: encodedContent,
+              sha: fileData.sha
+            })
+          });
+
+          if (putRes.ok) {
+            allVisitors = latestRecords;
+            saved = true;
+          } else if (putRes.status !== 409) {
+            throw new Error(`GitHub write error (${putRes.status})`);
+          }
+        }
+
+        if (!saved) throw new Error("Busy server — please tap Submit My Pledge once more.");
+
+        statusMsg.style.color = "#047857";
+        statusMsg.textContent = `Thank you! Pledge saved on GitHub (${nowStr}).`;
+        btn.textContent = "Pledge Submitted!";
+
+        document.getElementById("thankYouModalText").textContent =
+          `Thank you (${id})! Your commitment to start saving has been recorded on GitHub (${nowStr}).`;
+        document.getElementById("thankYouModal").classList.add("open");
+
+        applyLogDateFilters();
+        applyAnalyticsFilters();
+      } catch (err) {
+        statusMsg.style.color = "#dc2626";
+        statusMsg.textContent = "Sync error: " + err.message;
+        btn.disabled = false;
+        btn.textContent = "Retry Submit Pledge";
+      }
     }
 
     // ==================== TAB 2: BEHAVIORAL ANALYTICS ====================
@@ -924,14 +1077,12 @@
 
     // ==================== TAB 3: LIVE EXHIBITION LOG (DATEWISE FILTERING) ====================
     function onLogDropdownChange() {
-      // Clear manual range pickers when selecting a single date from dropdown
       document.getElementById("logDateFrom").value = "";
       document.getElementById("logDateTo").value = "";
       applyLogDateFilters();
     }
 
     function onLogRangeChange() {
-      // Reset single-date dropdown to ALL when typing a custom From/To range
       document.getElementById("logDateSelect").value = "ALL";
       applyLogDateFilters();
     }
@@ -945,8 +1096,8 @@
 
     function applyLogDateFilters() {
       const selectedDate = document.getElementById("logDateSelect").value;
-      const fromDate     = document.getElementById("logDateFrom").value; // YYYY-MM-DD
-      const toDate       = document.getElementById("logDateTo").value;   // YYYY-MM-DD
+      const fromDate     = document.getElementById("logDateFrom").value;
+      const toDate       = document.getElementById("logDateTo").value;
 
       filteredLogVisitors = allVisitors.filter(v => {
         const iso = parseRecordDate(v.timestamp).isoDate;
@@ -990,12 +1141,12 @@
 
     function downloadCSVFile(records, filename) {
       if (!records || records.length === 0) return;
-      const headers = ["ID","Timestamp","Q1_SavesHabit","Q2_ExtraMoney","Q3_KnowsCompounding","Q4_Age","MappedGoal","GoalAge","HorizonYears","Q6_DelayYears","Q5_DailySaving","TotalInvested","FV_Delayed_StartOfYr","FV_Immediate_StartOfYr","CostOfDelay","StartedSavingPledge"];
+      const headers = ["ID","Timestamp","Q1_SavesHabit","Q2_ExtraMoney","Q3_KnowsCompounding","Q4_Age","MappedGoal","GoalAge","HorizonYears","Q6_DelayYears","Q5_DailySaving","TotalInvested","FV_Delayed_StartOfYr","FV_Immediate_StartOfYr","CostOfDelay","StartedSavingPledge","PledgeTimestamp"];
       const rows = records.map(v => [
         v.id, `"${v.timestamp}"`, `"${v.savesHabit || ""}"`, `"${v.extraMoneyAction || ""}"`, `"${v.knowsCompounding || ""}"`,
         v.age || "", `"${v.goal}"`, v.goalAge || "", v.horizonYears,
         v.delayYears, v.dailySaving, v.totalInvested, v.fvDelayed, v.fvImmediate,
-        v.costOfDelay, v.startedSavingPledge ? "Yes" : "No"
+        v.costOfDelay, v.startedSavingPledge ? "Yes" : "No", `"${v.pledgeTimestamp || ""}"`
       ].join(","));
       const csv = [headers.join(","), ...rows].join("\n");
       const blob = new Blob([csv], { type: "text/csv" });
@@ -1018,7 +1169,9 @@
       downloadCSVFile(filteredLogVisitors, `DPS_Ranchi_Exhibition_Log${suffix}.csv`);
     }
 
-    loadAllData();
+    loadAllData(false);
+    // Auto-refresh silently every 15 seconds so laptop sees phone pledges live
+    setInterval(() => loadAllData(true), 15000);
   </script>
 </body>
 </html>
