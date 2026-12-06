@@ -49,6 +49,7 @@
       display: flex;
       flex-wrap: wrap;
       justify-content: space-between;
+      align-items: center;
       gap: 8px;
       margin-bottom: 18px;
     }
@@ -89,6 +90,27 @@
       margin-bottom: 18px;
     }
     .card h2 { margin: 0 0 12px; font-size: 17px; color: var(--primary); }
+
+    .admin-token-bar {
+      background: #f8fafc;
+      border: 1px dashed #94a3b8;
+      border-radius: 8px;
+      padding: 10px 14px;
+      margin-bottom: 14px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      font-size: 12.5px;
+    }
+    .admin-token-bar input {
+      padding: 6px 10px;
+      border: 1px solid #cbd5e1;
+      border-radius: 6px;
+      font-size: 12.5px;
+      width: 240px;
+    }
 
     .filter-bar {
       background: #f8fafc;
@@ -140,6 +162,17 @@
     .btn-secondary:hover { background: #334155; }
     .btn-success { background: var(--success); }
     .btn-success:hover { background: #15803d; }
+    .btn-mini {
+      padding: 4px 10px;
+      font-size: 11.5px;
+      border-radius: 6px;
+      background: #0284c7;
+      color: #fff;
+      border: none;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .btn-mini:hover { background: #0369a1; }
 
     .receipt-box {
       max-width: 440px;
@@ -457,14 +490,26 @@
       </div>
     </div>
 
-    <!-- TAB 3: LIVE EXHIBITION LOG (DATEWISE FILTERING) -->
+    <!-- TAB 3: LIVE EXHIBITION LOG (DATEWISE FILTERING + LAPTOP PLEDGE SYNC) -->
     <div id="recordsTab" class="panel">
       <div class="card">
-        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-bottom:14px;">
+        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-bottom:12px;">
           <h2 style="margin:0;">Authenticated Exhibition Log (<span id="logCountLabel">0</span> of <span id="logTotalLabel">0</span>)</h2>
           <div style="display:flex; gap:8px; flex-wrap:wrap;">
             <button class="btn btn-success" onclick="exportFilteredLogCSV()">Export Filtered Log (CSV)</button>
             <button class="btn" onclick="loadAllData(false)">Refresh Data</button>
+          </div>
+        </div>
+
+        <!-- LAPTOP-ONLY TOKEN BAR (Never stored in source code) -->
+        <div class="admin-token-bar">
+          <div>
+            <strong>Exhibition Laptop GitHub Sync:</strong>
+            <span id="laptopTokenStatus" style="color:#64748b;">Paste your <code>github_pat_...</code> once on this laptop to sync pledges to GitHub.</span>
+          </div>
+          <div style="display:flex; gap:6px; align-items:center;">
+            <input type="password" id="laptopTokenInput" placeholder="github_pat_... (Laptop browser only)">
+            <button class="btn-mini" onclick="saveLaptopToken()">Save on Laptop</button>
           </div>
         </div>
 
@@ -519,17 +564,14 @@
     <div class="modal-card">
       <div class="modal-icon">&#10003;</div>
       <h3>Thank You for Your Pledge!</h3>
-      <p id="thankYouModalText">Your commitment to start saving has been recorded in our DPS Ranchi exhibition database.</p>
+      <p id="thankYouModalText">Your commitment to start saving has been recorded.</p>
       <button class="btn btn-success" style="width:100%; padding:11px;" onclick="closeThankYouModal()">Done</button>
     </div>
   </div>
 
   <script>
-    const GITHUB_USER         = "rogo2577";
-    const REPO_NAME           = "Compounding_Kiosk";
-    // Paste a Fine-Grained Token scoped ONLY to Contents: Read & Write on Compounding_Kiosk:
-    const GITHUB_PLEDGE_TOKEN = "PASTE_FINE_GRAINED_REPO_TOKEN_HERE";
-
+    const GITHUB_USER  = "rogo2577";
+    const REPO_NAME    = "Compounding_Kiosk";
     const API_DATA_URL = `https://api.github.com/repos/${GITHUB_USER}/${REPO_NAME}/contents/visitors.json`;
     const RAW_DATA_URL = `https://raw.githubusercontent.com/${GITHUB_USER}/${REPO_NAME}/main/visitors.json`;
     const COMMIT_URL   = `https://api.github.com/repos/${GITHUB_USER}/${REPO_NAME}/commits?path=visitors.json&per_page=1`;
@@ -543,6 +585,28 @@
     let compChartInst = null;
     let goalChartInst = null;
     let pledgeSegChartInst = null;
+
+    function getLaptopToken() {
+      return (localStorage.getItem("dps_fine_grained_token") || "").trim();
+    }
+
+    function saveLaptopToken() {
+      const val = document.getElementById("laptopTokenInput").value.trim();
+      if (!val) return;
+      localStorage.setItem("dps_fine_grained_token", val);
+      updateLaptopTokenUI();
+    }
+
+    function updateLaptopTokenUI() {
+      const tok = getLaptopToken();
+      const input = document.getElementById("laptopTokenInput");
+      const status = document.getElementById("laptopTokenStatus");
+      if (tok) {
+        input.value = tok;
+        status.style.color = "#15803d";
+        status.innerHTML = `<strong>Active on this browser</strong> — Pledges sync directly to GitHub <code>visitors.json</code>.`;
+      }
+    }
 
     function switchTab(tabId, btnEl) {
       document.querySelectorAll(".panel").forEach(p => p.classList.remove("active"));
@@ -673,7 +737,7 @@
       }
     }
 
-    // ==================== TAB 1: SLIP LOOKUP & GITHUB PLEDGE ====================
+    // ==================== TAB 1: SLIP LOOKUP & PLEDGE ====================
     function lookupSlip() {
       const queryId = document.getElementById("idSearchInput").value.trim().toUpperCase();
       const targetArea = document.getElementById("slipResultArea");
@@ -730,11 +794,11 @@
               <input type="checkbox" id="pledgeCheckbox" ${isChecked}>
               <span>I commit that I have started saving!</span>
             </label>
-            <button type="button" class="pledge-submit-btn" id="submitPledgeBtn" onclick="submitPledgeToGitHub('${record.id}')">
-              ${record.startedSavingPledge ? "Update / Submit My Pledge" : "Submit My Pledge"}
+            <button type="button" class="pledge-submit-btn" id="submitPledgeBtn" onclick="submitPledge('${record.id}')">
+              ${record.startedSavingPledge ? "Pledge Confirmed" : "Submit My Pledge"}
             </button>
             <div id="pledgeStatusMsg" style="font-size:12px; color:#047857; margin-top:8px; font-weight:600;">
-              ${record.startedSavingPledge ? "Verified Pledge on GitHub (" + record.pledgeTimestamp + ")" : "Tick the checkbox above and tap Submit My Pledge."}
+              ${record.startedSavingPledge ? "Pledge Recorded (" + record.pledgeTimestamp + ")" : "Tick the checkbox above and tap Submit My Pledge."}
             </div>
           </div>
         </div>
@@ -750,7 +814,52 @@
       });
     }
 
-    async function submitPledgeToGitHub(id) {
+    async function writePledgeToGitHub(id, nowStr) {
+      const token = getLaptopToken();
+      if (!token) return false;
+
+      const headers = {
+        "Authorization": `Bearer ${token}`,
+        "Accept": "application/vnd.github+json",
+        "X-GitHub-Api-Version": "2022-11-28",
+        "Content-Type": "application/json"
+      };
+
+      for (let attempt = 0; attempt < 3; attempt++) {
+        const getRes = await fetch(API_DATA_URL + "?t=" + Date.now(), { headers, cache: "no-store" });
+        if (!getRes.ok) return false;
+
+        const fileData = await getRes.json();
+        const decoded = decodeURIComponent(escape(atob(fileData.content.replace(/\n/g, ""))));
+        const latestRecords = JSON.parse(decoded);
+
+        const target = latestRecords.find(v => v.id.toUpperCase() === id.toUpperCase());
+        if (!target) return false;
+
+        target.startedSavingPledge = true;
+        target.pledgeTimestamp = nowStr;
+
+        const encodedContent = btoa(unescape(encodeURIComponent(JSON.stringify(latestRecords, null, 2))));
+        const putRes = await fetch(API_DATA_URL, {
+          method: "PUT",
+          headers,
+          body: JSON.stringify({
+            message: `Visitor pledge confirmed for ${id}`,
+            content: encodedContent,
+            sha: fileData.sha
+          })
+        });
+
+        if (putRes.ok) {
+          allVisitors = latestRecords;
+          return true;
+        }
+        if (putRes.status !== 409) return false;
+      }
+      return false;
+    }
+
+    async function submitPledge(id) {
       const checkbox = document.getElementById("pledgeCheckbox");
       const statusMsg = document.getElementById("pledgeStatusMsg");
       const btn = document.getElementById("submitPledgeBtn");
@@ -763,11 +872,8 @@
 
       const nowStr = new Date().toLocaleString("en-IN");
       btn.disabled = true;
-      btn.textContent = "Saving Pledge to GitHub...";
-      statusMsg.style.color = "#0369a1";
-      statusMsg.textContent = "Syncing with GitHub database...";
+      btn.textContent = "Submitting Pledge...";
 
-      // Save locally immediately
       const localPledges = JSON.parse(localStorage.getItem("dps_visitor_pledges") || "{}");
       localPledges[id] = nowStr;
       localStorage.setItem("dps_visitor_pledges", JSON.stringify(localPledges));
@@ -778,74 +884,35 @@
         rec.pledgeTimestamp = nowStr;
       }
 
-      const token = GITHUB_PLEDGE_TOKEN.trim();
-      if (!token || token === "PASTE_FINE_GRAINED_REPO_TOKEN_HERE") {
-        statusMsg.style.color = "#dc2626";
-        statusMsg.textContent = "Missing GITHUB_PLEDGE_TOKEN in index.html — paste your repo token to sync across devices.";
-        btn.disabled = false;
-        btn.textContent = "Submit My Pledge";
+      const syncedToGitHub = await writePledgeToGitHub(id, nowStr);
+
+      statusMsg.style.color = "#047857";
+      statusMsg.textContent = syncedToGitHub
+        ? `Thank you! Pledge saved on GitHub (${nowStr}).`
+        : `Thank you! Pledge recorded on this device (${nowStr}).`;
+      btn.textContent = "Pledge Submitted!";
+
+      document.getElementById("thankYouModalText").textContent =
+        `Thank you (${id})! Your commitment to start saving has been recorded (${nowStr}).`;
+      document.getElementById("thankYouModal").classList.add("open");
+
+      applyLogDateFilters();
+      applyAnalyticsFilters();
+    }
+
+    async function verifyPledgeFromLaptop(id) {
+      const token = getLaptopToken();
+      if (!token) {
+        alert("Paste your github_pat_... token in the box above first so your laptop can update GitHub.");
         return;
       }
-
-      try {
-        const headers = {
-          "Authorization": `token ${token}`,
-          "Accept": "application/vnd.github.v3+json",
-          "Content-Type": "application/json"
-        };
-
-        // Retry up to 3 times in case two visitors submit pledges at the exact same second
-        let saved = false;
-        for (let attempt = 0; attempt < 3 && !saved; attempt++) {
-          const getRes = await fetch(API_DATA_URL + "?t=" + Date.now(), { headers, cache: "no-store" });
-          if (!getRes.ok) throw new Error(`GitHub read error (${getRes.status})`);
-
-          const fileData = await getRes.json();
-          const decoded = decodeURIComponent(escape(atob(fileData.content.replace(/\n/g, ""))));
-          const latestRecords = JSON.parse(decoded);
-
-          const target = latestRecords.find(v => v.id.toUpperCase() === id.toUpperCase());
-          if (!target) throw new Error(`Record ${id} not found in visitors.json`);
-
-          target.startedSavingPledge = true;
-          target.pledgeTimestamp = nowStr;
-
-          const encodedContent = btoa(unescape(encodeURIComponent(JSON.stringify(latestRecords, null, 2))));
-          const putRes = await fetch(API_DATA_URL, {
-            method: "PUT",
-            headers,
-            body: JSON.stringify({
-              message: `Visitor pledge confirmed for ${id}`,
-              content: encodedContent,
-              sha: fileData.sha
-            })
-          });
-
-          if (putRes.ok) {
-            allVisitors = latestRecords;
-            saved = true;
-          } else if (putRes.status !== 409) {
-            throw new Error(`GitHub write error (${putRes.status})`);
-          }
-        }
-
-        if (!saved) throw new Error("Busy server — please tap Submit My Pledge once more.");
-
-        statusMsg.style.color = "#047857";
-        statusMsg.textContent = `Thank you! Pledge saved on GitHub (${nowStr}).`;
-        btn.textContent = "Pledge Submitted!";
-
-        document.getElementById("thankYouModalText").textContent =
-          `Thank you (${id})! Your commitment to start saving has been recorded on GitHub (${nowStr}).`;
-        document.getElementById("thankYouModal").classList.add("open");
-
+      const nowStr = new Date().toLocaleString("en-IN");
+      const ok = await writePledgeToGitHub(id, nowStr);
+      if (ok) {
         applyLogDateFilters();
         applyAnalyticsFilters();
-      } catch (err) {
-        statusMsg.style.color = "#dc2626";
-        statusMsg.textContent = "Sync error: " + err.message;
-        btn.disabled = false;
-        btn.textContent = "Retry Submit Pledge";
+      } else {
+        alert("Could not update GitHub — verify your token has Contents: Read & Write permission.");
       }
     }
 
@@ -1134,7 +1201,11 @@
           <td>${fmtINR(v.dailySaving)}</td>
           <td style="color:#15803d; font-weight:700;">${fmtINR(v.fvDelayed)}</td>
           <td style="color:#dc2626;">${fmtINR(v.costOfDelay)}</td>
-          <td>${v.startedSavingPledge ? '<span class="badge-yes">Yes</span>' : '<span class="badge-pend">No</span>'}</td>
+          <td>
+            ${v.startedSavingPledge
+              ? '<span class="badge-yes">Yes</span>'
+              : `<button class="btn-mini" onclick="verifyPledgeFromLaptop('${v.id}')">Mark Pledged</button>`}
+          </td>
         </tr>
       `).join("");
     }
@@ -1169,8 +1240,8 @@
       downloadCSVFile(filteredLogVisitors, `DPS_Ranchi_Exhibition_Log${suffix}.csv`);
     }
 
+    updateLaptopTokenUI();
     loadAllData(false);
-    // Auto-refresh silently every 15 seconds so laptop sees phone pledges live
     setInterval(() => loadAllData(true), 15000);
   </script>
 </body>
