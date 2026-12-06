@@ -92,26 +92,27 @@
 
     /* Filter Bar */
     .filter-bar {
-      background: #ffffff;
+      background: #f8fafc;
       border: 1px solid #cbd5e1;
       border-radius: 10px;
       padding: 14px 16px;
-      margin-bottom: 18px;
-      display: flex;
-      flex-wrap: wrap;
+      margin-bottom: 16px;
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(155px, 1fr));
       gap: 12px;
-      align-items: flex-end;
+      align-items: end;
     }
-    .filter-item { display: flex; flex-direction: column; gap: 4px; min-width: 150px; flex: 1; }
+    .filter-item { display: flex; flex-direction: column; gap: 4px; }
     .filter-item label { font-size: 11px; font-weight: 700; text-transform: uppercase; color: #475569; }
-    .filter-item select {
+    .filter-item select, .filter-item input[type="date"] {
       padding: 8px 10px;
       border: 1px solid #cbd5e1;
       border-radius: 6px;
       font-size: 13px;
       font-weight: 600;
-      background: #f8fafc;
+      background: #ffffff;
       color: #0f172a;
+      width: 100%;
     }
 
     .search-row { display: flex; gap: 10px; margin-bottom: 16px; flex-wrap: wrap; }
@@ -135,7 +136,7 @@
       font-size: 13.5px;
     }
     .btn:hover { background: #0369a1; }
-    .btn-secondary { background: #475569; }
+    .btn-secondary { background: #475569; width: 100%; }
     .btn-secondary:hover { background: #334155; }
     .btn-success { background: var(--success); }
     .btn-success:hover { background: #15803d; }
@@ -257,10 +258,8 @@
       </div>
     </div>
 
-    <!-- TAB 2: BEHAVIORAL & SEGMENTED ANALYTICS -->
+    <!-- TAB 2: BEHAVIORAL & SEGMENTED ANALYTICS (COHORT FILTERS ONLY) -->
     <div id="analyticsTab" class="panel">
-
-      <!-- MULTI-DIMENSIONAL SEGMENT FILTER BAR -->
       <div class="filter-bar">
         <div class="filter-item">
           <label>Q1. Saves Money?</label>
@@ -271,7 +270,7 @@
           </select>
         </div>
         <div class="filter-item">
-          <label>Q2. Extra Money Action</label>
+          <label>Q2. Extra Money</label>
           <select id="fExtra" onchange="applyAnalyticsFilters()">
             <option value="ALL">All Actions</option>
             <option value="Spend">Spend</option>
@@ -280,7 +279,7 @@
           </select>
         </div>
         <div class="filter-item">
-          <label>Q3. Knows Compounding?</label>
+          <label>Q3. Knows Comp?</label>
           <select id="fComp" onchange="applyAnalyticsFilters()">
             <option value="ALL">All Visitors</option>
             <option value="Yes">Yes (Knows)</option>
@@ -288,7 +287,7 @@
           </select>
         </div>
         <div class="filter-item">
-          <label>Q4. Life Goal Category</label>
+          <label>Q4. Goal Category</label>
           <select id="fGoal" onchange="applyAnalyticsFilters()">
             <option value="ALL">All Goals</option>
             <option value="Education / Career">Education / Career (22)</option>
@@ -308,8 +307,8 @@
             <option value="No">Not Yet Pledged</option>
           </select>
         </div>
-        <div>
-          <button class="btn btn-secondary" onclick="resetFilters()">Reset Filters</button>
+        <div class="filter-item">
+          <button class="btn btn-secondary" onclick="resetAnalyticsFilters()">Reset Cohort Filters</button>
         </div>
       </div>
 
@@ -379,7 +378,7 @@
       <div class="card">
         <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-bottom:12px;">
           <h2 style="margin:0;">Segmented Cohort Breakdown (Across Every Category)</h2>
-          <button class="btn btn-success" onclick="exportCSV()">Download Filtered Dataset (CSV)</button>
+          <button class="btn btn-success" onclick="exportAnalyticsCSV()">Download Analytics Dataset (CSV)</button>
         </div>
         <div class="table-wrap">
           <table>
@@ -404,18 +403,44 @@
       </div>
     </div>
 
-    <!-- TAB 3: LIVE DATA TABLE -->
+    <!-- TAB 3: LIVE EXHIBITION LOG (DATEWISE FILTERING ONLY HERE) -->
     <div id="recordsTab" class="panel">
       <div class="card">
-        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">
-          <h2 style="margin:0;">Authenticated Exhibition Records</h2>
-          <button class="btn" onclick="loadAllData()">Refresh Data</button>
+        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-bottom:14px;">
+          <h2 style="margin:0;">Authenticated Exhibition Log (<span id="logCountLabel">0</span> of <span id="logTotalLabel">0</span>)</h2>
+          <div style="display:flex; gap:8px; flex-wrap:wrap;">
+            <button class="btn btn-success" onclick="exportFilteredLogCSV()">Export Filtered Log (CSV)</button>
+            <button class="btn" onclick="loadAllData()">Refresh Data</button>
+          </div>
         </div>
+
+        <!-- DATEWISE FILTER CONTROLS -->
+        <div class="filter-bar">
+          <div class="filter-item">
+            <label>Select Exhibition Date</label>
+            <select id="logDateSelect" onchange="onLogDropdownChange()">
+              <option value="ALL">All Dates</option>
+            </select>
+          </div>
+          <div class="filter-item">
+            <label>From Date</label>
+            <input type="date" id="logDateFrom" onchange="onLogRangeChange()">
+          </div>
+          <div class="filter-item">
+            <label>To Date</label>
+            <input type="date" id="logDateTo" onchange="onLogRangeChange()">
+          </div>
+          <div class="filter-item">
+            <button class="btn btn-secondary" onclick="resetLogDateFilters()">Reset Dates</button>
+          </div>
+        </div>
+
         <div class="table-wrap">
           <table>
             <thead>
               <tr>
                 <th>ID</th>
+                <th>Date & Time</th>
                 <th>Q1: Save?</th>
                 <th>Q2: Extra ₹</th>
                 <th>Q3: Comp?</th>
@@ -428,7 +453,7 @@
               </tr>
             </thead>
             <tbody id="recordsTableBody">
-              <tr><td colspan="10">Loading records from GitHub...</td></tr>
+              <tr><td colspan="11">Loading records from GitHub...</td></tr>
             </tbody>
           </table>
         </div>
@@ -444,7 +469,8 @@
     const COMMIT_URL   = `https://api.github.com/repos/${GITHUB_USER}/${REPO_NAME}/commits?path=visitors.json&per_page=1`;
 
     let allVisitors = [];
-    let filteredVisitors = [];
+    let filteredAnalyticsVisitors = [];
+    let filteredLogVisitors = [];
 
     let saveChartInst = null;
     let extraChartInst = null;
@@ -461,6 +487,46 @@
 
     function fmtINR(num) {
       return "₹ " + Math.round(Number(num || 0)).toLocaleString("en-IN");
+    }
+
+    // Parses timestamp "DD/MM/YY HH:MM" or "DD/MM/YYYY HH:MM" -> { displayDate: "DD/MM/YYYY", isoDate: "YYYY-MM-DD" }
+    function parseRecordDate(ts) {
+      if (!ts) return { displayDate: "Unknown", isoDate: "" };
+      const datePart = ts.trim().split(" ")[0];
+      const parts = datePart.split("/");
+      if (parts.length !== 3) return { displayDate: datePart, isoDate: "" };
+      const dd = parts[0].padStart(2, "0");
+      const mm = parts[1].padStart(2, "0");
+      const yyyy = parts[2].length === 2 ? "20" + parts[2] : parts[2];
+      return {
+        displayDate: `${dd}/${mm}/${yyyy}`,
+        isoDate: `${yyyy}-${mm}-${dd}`
+      };
+    }
+
+    function populateLogDateDropdown() {
+      const dateSelect = document.getElementById("logDateSelect");
+      const currentVal = dateSelect.value;
+      const uniqueDates = new Map();
+
+      allVisitors.forEach(v => {
+        const parsed = parseRecordDate(v.timestamp);
+        if (parsed.isoDate) uniqueDates.set(parsed.isoDate, parsed.displayDate);
+      });
+
+      const sortedIso = Array.from(uniqueDates.keys()).sort().reverse();
+      dateSelect.innerHTML = `<option value="ALL">All Dates (${sortedIso.length} days)</option>`;
+      sortedIso.forEach(iso => {
+        const countOnDate = allVisitors.filter(v => parseRecordDate(v.timestamp).isoDate === iso).length;
+        const opt = document.createElement("option");
+        opt.value = iso;
+        opt.textContent = `${uniqueDates.get(iso)} (${countOnDate} slips)`;
+        dateSelect.appendChild(opt);
+      });
+
+      if (Array.from(dateSelect.options).some(o => o.value === currentVal)) {
+        dateSelect.value = currentVal;
+      }
     }
 
     async function fetchServerAuthenticity() {
@@ -509,13 +575,13 @@
             v.startedSavingPledge = true;
             v.pledgeTimestamp = localPledges[v.id];
           }
-          // Normalize legacy records if any
           v.savesHabit = v.savesHabit || "Unknown";
           v.extraMoneyAction = v.extraMoneyAction || "Unknown";
           v.knowsCompounding = v.knowsCompounding || "Unknown";
         });
 
-        renderTable();
+        populateLogDateDropdown();
+        applyLogDateFilters();
         applyAnalyticsFilters();
 
         const params = new URLSearchParams(window.location.search);
@@ -530,10 +596,11 @@
         }
       } catch (err) {
         document.getElementById("recordsTableBody").innerHTML =
-          `<tr><td colspan="10" style="color:#64748b;">Waiting for first exhibition entry in visitors.json...</td></tr>`;
+          `<tr><td colspan="11" style="color:#64748b;">Waiting for first exhibition entry in visitors.json...</td></tr>`;
       }
     }
 
+    // ==================== TAB 1: SLIP LOOKUP & PLEDGE ====================
     function lookupSlip() {
       const queryId = document.getElementById("idSearchInput").value.trim().toUpperCase();
       const targetArea = document.getElementById("slipResultArea");
@@ -625,11 +692,12 @@
         ? `Thank you! Pledge recorded on ${nowStr}.`
         : "Pledge unchecked.";
 
-      renderTable();
+      applyLogDateFilters();
       applyAnalyticsFilters();
     }
 
-    function resetFilters() {
+    // ==================== TAB 2: BEHAVIORAL ANALYTICS ====================
+    function resetAnalyticsFilters() {
       document.getElementById("fSave").value = "ALL";
       document.getElementById("fExtra").value = "ALL";
       document.getElementById("fComp").value = "ALL";
@@ -645,7 +713,7 @@
       const fGoal   = document.getElementById("fGoal").value;
       const fPledge = document.getElementById("fPledge").value;
 
-      filteredVisitors = allVisitors.filter(v => {
+      filteredAnalyticsVisitors = allVisitors.filter(v => {
         if (fSave !== "ALL" && v.savesHabit !== fSave) return false;
         if (fExtra !== "ALL" && v.extraMoneyAction !== fExtra) return false;
         if (fComp !== "ALL" && v.knowsCompounding !== fComp) return false;
@@ -655,7 +723,7 @@
         return true;
       });
 
-      renderAnalytics(filteredVisitors);
+      renderAnalytics(filteredAnalyticsVisitors);
     }
 
     function renderAnalytics(list) {
@@ -704,7 +772,6 @@
       document.getElementById("kpiPledgeRate").textContent = Math.round((pledgedYes / count) * 100) + "%";
       document.getElementById("kpiPledgeSub").textContent = `${pledgedYes} Pledged / ${pledgedNo} Pending`;
 
-      // 1. Q1 Save Chart
       if (saveChartInst) saveChartInst.destroy();
       saveChartInst = new Chart(document.getElementById("saveChart"), {
         type: "doughnut",
@@ -715,7 +782,6 @@
         options: { maintainAspectRatio: false }
       });
 
-      // 2. Q2 Extra Money Chart (Spend / Save / Invest)
       const extraSpend  = list.filter(v => v.extraMoneyAction === "Spend").length;
       const extraSave   = list.filter(v => v.extraMoneyAction === "Save").length;
       const extraInvest = list.filter(v => v.extraMoneyAction === "Invest").length;
@@ -730,7 +796,6 @@
         options: { maintainAspectRatio: false }
       });
 
-      // 3. Q3 Knows Compounding Chart
       if (compChartInst) compChartInst.destroy();
       compChartInst = new Chart(document.getElementById("compChart"), {
         type: "doughnut",
@@ -741,7 +806,6 @@
         options: { maintainAspectRatio: false }
       });
 
-      // 4. Q4 Goal Distribution Chart
       const goalCounts = {};
       list.forEach(v => { goalCounts[v.goal] = (goalCounts[v.goal] || 0) + 1; });
 
@@ -759,7 +823,6 @@
         options: { maintainAspectRatio: false, plugins: { legend: { display: false } } }
       });
 
-      // 5. Pledged vs Not Pledged across Extra Money Habits (Spend / Save / Invest)
       const habits = ["Spend", "Save", "Invest"];
       const pledgedByHabit = habits.map(h => list.filter(v => v.extraMoneyAction === h && v.startedSavingPledge).length);
       const unpledgedByHabit = habits.map(h => list.filter(v => v.extraMoneyAction === h && !v.startedSavingPledge).length);
@@ -825,28 +888,23 @@
       const total = list.length;
       let html = "";
 
-      // Section 1: Q1 Saving Habit
       html += `<tr class="seg-group-header"><td colspan="9">Segment 1: Do They Save Money? (Q1)</td></tr>`;
       html += buildSegmentRow("Q1: Yes — Already Saves Money", list.filter(v => v.savesHabit === "Yes"), total);
       html += buildSegmentRow("Q1: No — Does Not Save Money", list.filter(v => v.savesHabit === "No"), total);
 
-      // Section 2: Q2 Extra Money Behaviour
       html += `<tr class="seg-group-header"><td colspan="9">Segment 2: What Do They Do With Extra Money? (Q2)</td></tr>`;
       html += buildSegmentRow("Q2: Spend Extra Money", list.filter(v => v.extraMoneyAction === "Spend"), total);
       html += buildSegmentRow("Q2: Save Extra Money", list.filter(v => v.extraMoneyAction === "Save"), total);
       html += buildSegmentRow("Q2: Invest Extra Money", list.filter(v => v.extraMoneyAction === "Invest"), total);
 
-      // Section 3: Q3 Compounding Literacy
       html += `<tr class="seg-group-header"><td colspan="9">Segment 3: Do They Know Compounding? (Q3)</td></tr>`;
       html += buildSegmentRow("Q3: Yes — Knows Compounding", list.filter(v => v.knowsCompounding === "Yes"), total);
       html += buildSegmentRow("Q3: No — Unaware of Compounding", list.filter(v => v.knowsCompounding === "No"), total);
 
-      // Section 4: Pledge Conversion Status
       html += `<tr class="seg-group-header"><td colspan="9">Segment 4: Post-Slip Action Pledge Status (QR Verification)</td></tr>`;
       html += buildSegmentRow("Pledged: Yes (Committed to Saving)", list.filter(v => v.startedSavingPledge), total);
       html += buildSegmentRow("Pledged: No (Not Yet Committed)", list.filter(v => !v.startedSavingPledge), total);
 
-      // Section 5: Age-Mapped Life Goals
       html += `<tr class="seg-group-header"><td colspan="9">Segment 5: Life-Stage Goals (Q4 — Age + 5 Mapping)</td></tr>`;
       const allGoals = [
         "Education / Career",
@@ -864,13 +922,59 @@
       tbody.innerHTML = html;
     }
 
-    function renderTable() {
+    // ==================== TAB 3: LIVE EXHIBITION LOG (DATEWISE FILTERING) ====================
+    function onLogDropdownChange() {
+      // Clear manual range pickers when selecting a single date from dropdown
+      document.getElementById("logDateFrom").value = "";
+      document.getElementById("logDateTo").value = "";
+      applyLogDateFilters();
+    }
+
+    function onLogRangeChange() {
+      // Reset single-date dropdown to ALL when typing a custom From/To range
+      document.getElementById("logDateSelect").value = "ALL";
+      applyLogDateFilters();
+    }
+
+    function resetLogDateFilters() {
+      document.getElementById("logDateSelect").value = "ALL";
+      document.getElementById("logDateFrom").value = "";
+      document.getElementById("logDateTo").value = "";
+      applyLogDateFilters();
+    }
+
+    function applyLogDateFilters() {
+      const selectedDate = document.getElementById("logDateSelect").value;
+      const fromDate     = document.getElementById("logDateFrom").value; // YYYY-MM-DD
+      const toDate       = document.getElementById("logDateTo").value;   // YYYY-MM-DD
+
+      filteredLogVisitors = allVisitors.filter(v => {
+        const iso = parseRecordDate(v.timestamp).isoDate;
+        if (selectedDate !== "ALL" && iso !== selectedDate) return false;
+        if (fromDate && (!iso || iso < fromDate)) return false;
+        if (toDate && (!iso || iso > toDate)) return false;
+        return true;
+      });
+
+      renderLogTable(filteredLogVisitors);
+    }
+
+    function renderLogTable(list) {
       const tbody = document.getElementById("recordsTableBody");
+      document.getElementById("logCountLabel").textContent = list.length;
+      document.getElementById("logTotalLabel").textContent = allVisitors.length;
+
       if (allVisitors.length === 0) return;
 
-      tbody.innerHTML = allVisitors.slice().reverse().map(v => `
+      if (list.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="11" style="color:#64748b; text-align:center;">No exhibition records found for the selected date(s).</td></tr>`;
+        return;
+      }
+
+      tbody.innerHTML = list.slice().reverse().map(v => `
         <tr>
           <td><strong>${v.id}</strong></td>
+          <td style="white-space:nowrap;">${v.timestamp || "-"}</td>
           <td>${v.savesHabit === "Yes" ? '<span class="badge-yes">Yes</span>' : '<span class="badge-no">No</span>'}</td>
           <td><strong>${v.extraMoneyAction}</strong></td>
           <td>${v.knowsCompounding === "Yes" ? '<span class="badge-yes">Yes</span>' : '<span class="badge-no">No</span>'}</td>
@@ -884,11 +988,10 @@
       `).join("");
     }
 
-    function exportCSV() {
-      const exportList = filteredVisitors.length > 0 ? filteredVisitors : allVisitors;
-      if (exportList.length === 0) return;
+    function downloadCSVFile(records, filename) {
+      if (!records || records.length === 0) return;
       const headers = ["ID","Timestamp","Q1_SavesHabit","Q2_ExtraMoney","Q3_KnowsCompounding","Q4_Age","MappedGoal","GoalAge","HorizonYears","Q6_DelayYears","Q5_DailySaving","TotalInvested","FV_Delayed_StartOfYr","FV_Immediate_StartOfYr","CostOfDelay","StartedSavingPledge"];
-      const rows = exportList.map(v => [
+      const rows = records.map(v => [
         v.id, `"${v.timestamp}"`, `"${v.savesHabit || ""}"`, `"${v.extraMoneyAction || ""}"`, `"${v.knowsCompounding || ""}"`,
         v.age || "", `"${v.goal}"`, v.goalAge || "", v.horizonYears,
         v.delayYears, v.dailySaving, v.totalInvested, v.fvDelayed, v.fvImmediate,
@@ -898,8 +1001,21 @@
       const blob = new Blob([csv], { type: "text/csv" });
       const a = document.createElement("a");
       a.href = URL.createObjectURL(blob);
-      a.download = "DPS_Ranchi_Segmented_Exhibition_Data.csv";
+      a.download = filename;
       a.click();
+    }
+
+    function exportAnalyticsCSV() {
+      downloadCSVFile(
+        filteredAnalyticsVisitors.length > 0 ? filteredAnalyticsVisitors : allVisitors,
+        "DPS_Ranchi_Analytics_Dataset.csv"
+      );
+    }
+
+    function exportFilteredLogCSV() {
+      const selDate = document.getElementById("logDateSelect").value;
+      const suffix = selDate !== "ALL" ? `_${selDate}` : "";
+      downloadCSVFile(filteredLogVisitors, `DPS_Ranchi_Exhibition_Log${suffix}.csv`);
     }
 
     loadAllData();
