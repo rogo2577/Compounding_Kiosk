@@ -716,5 +716,22 @@
     "startedSavingPledge": false,
     "pledgeTimestamp": null,
     "source": "Arduino Mega Kiosk"
+  },
+  {
+    "id": "DPS-1007",
+    "timestamp": "07/12/26 12:55",
+    "q1Save": "No",
+    "q2Extra": "Save",
+    "q3Comp": "No",
+    "age": 6,
+    "goal": "Marriage",
+    "goalAge": 30,
+    "horizonN": 24,
+    "delayYrs": 8,
+    "dailyAmt": 9,
+    "fvWithDelay": 98025,
+    "fvNoDelay": 204488,
+    "delayLoss": 106463,
+    "source": "Arduino Kiosk"
   }
 ]
