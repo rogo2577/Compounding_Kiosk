@@ -733,5 +733,22 @@
     "fvNoDelay": 204488,
     "delayLoss": 106463,
     "source": "Arduino Kiosk"
+  },
+  {
+    "id": "DPS-1008",
+    "timestamp": "07/12/26 12:55",
+    "q1Save": "Yes",
+    "q2Extra": "Spend",
+    "q3Comp": "Yes",
+    "age": 9,
+    "goal": "Home",
+    "goalAge": 40,
+    "horizonN": 31,
+    "delayYrs": 8,
+    "dailyAmt": 6,
+    "fvWithDelay": 125217,
+    "fvNoDelay": 239188,
+    "delayLoss": 113971,
+    "source": "Arduino Kiosk"
   }
 ]
