@@ -335,16 +335,16 @@
       <button class="tab-btn" onclick="switchTab('recordsTab', this)">3. Live Exhibition Log</button>
     </div>
 
-    <!-- TAB 1: VISITOR QR SLIP VERIFICATION & PLEDGE -->
+    <!-- TAB 1: VISITOR SLIP VERIFICATION & PLEDGE -->
     <div id="slipTab" class="panel active">
       <div class="card">
-        <h2>Verify Your Thermal Receipt & Commit to Saving</h2>
+        <h2>Verify Your Receipt & Commit to Saving</h2>
         <div class="search-row">
-          <input type="text" id="idSearchInput" placeholder="Enter Receipt ID (e.g., DPS-1001)">
+          <input type="text" id="idSearchInput" placeholder="Enter Receipt ID (e.g., DPS-1047)">
           <button class="btn" onclick="lookupSlip()">Find My Slip</button>
         </div>
         <div id="slipResultArea">
-          <p style="color:#64748b; font-size:14px;">Scan the QR code on your printed slip or type your Receipt ID above to view your start-of-year compounding projection and submit your saving pledge.</p>
+          <p style="color:#64748b; font-size:14px;">Enter your Receipt ID above to view your start-of-year compounding projection and submit your saving pledge.</p>
         </div>
       </div>
     </div>
@@ -388,10 +388,11 @@
             <option value="Retirement">Retirement (60)</option>
             <option value="Health Care">Health Care (70)</option>
             <option value="Grandchildren Support">Grandchildren Support (80)</option>
+            <option value="Family Legacy">Family Legacy (85)</option>
           </select>
         </div>
         <div class="filter-item">
-          <label>QR Pledge Status</label>
+          <label>Pledge Status</label>
           <select id="fPledge" onchange="applyAnalyticsFilters()">
             <option value="ALL">All Statuses</option>
             <option value="Yes">Pledged (Committed)</option>
@@ -430,7 +431,7 @@
           <div class="sub-kpi">7.0% Start-of-Year</div>
         </div>
         <div class="kpi">
-          <div class="label">QR Pledge Rate</div>
+          <div class="label">Pledge Rate</div>
           <div class="val" style="color:#16a34a;" id="kpiPledgeRate">0%</div>
           <div class="sub-kpi" id="kpiPledgeSub">0 Pledged / 0 Pending</div>
         </div>
@@ -501,7 +502,6 @@
           </div>
         </div>
 
-        <!-- LAPTOP-ONLY TOKEN BAR (Never stored in source code) -->
         <div class="admin-token-bar">
           <div>
             <strong>Exhibition Laptop GitHub Sync:</strong>
@@ -585,6 +585,70 @@
     let compChartInst = null;
     let goalChartInst = null;
     let pledgeSegChartInst = null;
+
+    function normalizeVisitorRecord(v) {
+      const savesHabit = v.q1Save || v.savesHabit || "Unknown";
+      const extraMoneyAction = v.q2Extra || v.extraMoneyAction || "Unknown";
+      const knowsCompounding = v.q3Comp || v.knowsCompounding || "Unknown";
+
+      const ageVal = Number(v.age ?? 0);
+      const goalName = v.goal || "Unknown";
+      const goalAgeVal = Number(v.goalAge ?? 0);
+
+      const rawHorizon = v.horizonN ?? v.horizonYears;
+      const horizonYears = rawHorizon !== undefined && rawHorizon !== null && rawHorizon !== ""
+        ? Number(rawHorizon)
+        : (goalAgeVal > ageVal && ageVal > 0 ? goalAgeVal - ageVal : 0);
+
+      const delayYears = Number(v.delayYrs ?? v.delayYears ?? 0);
+      const dailySaving = Number(v.dailyAmt ?? v.dailySaving ?? 0);
+
+      const activeYrs = Math.max(0, horizonYears - delayYears);
+      const totalInvested = v.totalInvested !== undefined && v.totalInvested !== null
+        ? Number(v.totalInvested)
+        : (dailySaving * 365 * activeYrs);
+
+      const fvDelayed = Number(v.fvWithDelay ?? v.fvDelayed ?? 0);
+      const fvImmediate = Number(v.fvNoDelay ?? v.fvImmediate ?? 0);
+      const costOfDelay = v.delayLoss !== undefined && v.delayLoss !== null
+        ? Number(v.delayLoss)
+        : (v.costOfDelay !== undefined && v.costOfDelay !== null
+            ? Number(v.costOfDelay)
+            : Math.max(0, fvImmediate - fvDelayed));
+
+      return {
+        ...v,
+        id: v.id || "UNKNOWN",
+        timestamp: v.timestamp || "",
+        savesHabit,
+        extraMoneyAction,
+        knowsCompounding,
+        age: ageVal || null,
+        goal: goalName,
+        goalAge: goalAgeVal || null,
+        horizonYears,
+        delayYears,
+        dailySaving,
+        totalInvested,
+        fvDelayed,
+        fvImmediate,
+        costOfDelay,
+        startedSavingPledge: Boolean(v.startedSavingPledge)
+      };
+    }
+
+    function getBehavioralPunchline(saveHabit, extraMoney) {
+      if (saveHabit === "Yes") {
+        if (extraMoney === "Spend")  return "SAVING COINS, BURNING LAKHS!";
+        if (extraMoney === "Save")   return "GULLAK CASH SHRINKS-INVEST IT!";
+        if (extraMoney === "Invest") return "FUTURE CROREPATI MINDSET!";
+      } else if (saveHabit === "No") {
+        if (extraMoney === "Spend")  return "TODAY'S SAMOSA = LAKHS LOST!";
+        if (extraMoney === "Save")   return "SPARE CASH WON'T BUILD LAKHS!";
+        if (extraMoney === "Invest") return "BONUS NEEDS DAILY DISCIPLINE!";
+      }
+      return "SAVE TODAY, SECURE TOMORROW!";
+    }
 
     function getLaptopToken() {
       return (localStorage.getItem("dps_fine_grained_token") || "").trim();
@@ -685,6 +749,8 @@
       if (!isSilentRefresh) await fetchServerAuthenticity();
       try {
         let loaded = false;
+        let rawList = [];
+
         const apiRes = await fetch(API_DATA_URL + "?t=" + Date.now(), {
           headers: { "Accept": "application/vnd.github.v3+json" },
           cache: "no-store"
@@ -692,25 +758,26 @@
         if (apiRes.ok) {
           const fileObj = await apiRes.json();
           const decoded = decodeURIComponent(escape(atob(fileObj.content.replace(/\n/g, ""))));
-          allVisitors = JSON.parse(decoded);
+          const parsed = JSON.parse(decoded);
+          rawList = Array.isArray(parsed) ? parsed : (parsed.visitors || []);
           loaded = true;
         }
 
         if (!loaded) {
           const rawRes = await fetch(RAW_DATA_URL + "?t=" + Date.now(), { cache: "no-store" });
           if (!rawRes.ok) throw new Error("No visitor records found yet.");
-          allVisitors = await rawRes.json();
+          const parsed = await rawRes.json();
+          rawList = Array.isArray(parsed) ? parsed : (parsed.visitors || []);
         }
 
         const localPledges = JSON.parse(localStorage.getItem("dps_visitor_pledges") || "{}");
-        allVisitors.forEach(v => {
+        allVisitors = rawList.map(raw => {
+          const v = normalizeVisitorRecord(raw);
           if (localPledges[v.id] && !v.startedSavingPledge) {
             v.startedSavingPledge = true;
             v.pledgeTimestamp = localPledges[v.id];
           }
-          v.savesHabit = v.savesHabit || "Unknown";
-          v.extraMoneyAction = v.extraMoneyAction || "Unknown";
-          v.knowsCompounding = v.knowsCompounding || "Unknown";
+          return v;
         });
 
         populateLogDateDropdown();
@@ -752,6 +819,7 @@
       const activeYrs = Math.max(0, record.horizonYears - record.delayYears);
       const isChecked = record.startedSavingPledge ? "checked" : "";
       const slipUrl = `https://${GITHUB_USER}.github.io/${REPO_NAME}/?id=${record.id}`;
+      const punchline = getBehavioralPunchline(record.savesHabit, record.extraMoneyAction);
 
       targetArea.innerHTML = `
         <div class="receipt-box">
@@ -761,9 +829,9 @@
             <small>ID: ${record.id} | ${record.timestamp}</small>
           </div>
           <div class="receipt-divider"></div>
-          <div class="receipt-center"><strong>Savings Model - A BIG REALISATION</strong></div>
+          <div class="receipt-center"><strong>SAVINGS MODEL: BIG REALISATION</strong></div>
           <div class="receipt-divider"></div>
-          <div class="receipt-row"><span>User Age:</span><span>${record.age ? record.age + " Yrs" : record.ageGroup}</span></div>
+          <div class="receipt-row"><span>User Age:</span><span>${record.age ? record.age + " Yrs" : (record.ageGroup || "-")}</span></div>
           <div class="receipt-row"><span>Life Goal:</span><span>${record.goal} ${record.goalAge ? "(Age " + record.goalAge + ")" : ""}</span></div>
           <div class="receipt-row"><span>Start Delay:</span><span>${record.delayYears === 0 ? "Today (0 Yrs)" : record.delayYears + " Years"}</span></div>
           <div class="receipt-row"><span>Daily Save:</span><span>${fmtINR(record.dailySaving)}</span></div>
@@ -774,7 +842,7 @@
           <div class="receipt-row highlight-loss"><span>Cost of Delay:</span><span>${fmtINR(record.costOfDelay)}</span></div>
           <div class="receipt-divider"></div>
           <div class="receipt-center">
-            <strong>DON'T LOSE YOUR FUTURE, SAVE IT TODAY!</strong>
+            <strong>${punchline}</strong>
           </div>
           <div class="receipt-divider"></div>
 
@@ -798,7 +866,7 @@
               ${record.startedSavingPledge ? "Pledge Confirmed" : "Submit My Pledge"}
             </button>
             <div id="pledgeStatusMsg" style="font-size:12px; color:#047857; margin-top:8px; font-weight:600;">
-              ${record.startedSavingPledge ? "Pledge Recorded (" + record.pledgeTimestamp + ")" : "Tick the checkbox above and tap Submit My Pledge."}
+              ${record.startedSavingPledge ? "Pledge Recorded (" + (record.pledgeTimestamp || "Confirmed") + ")" : "Tick the checkbox above and tap Submit My Pledge."}
             </div>
           </div>
         </div>
@@ -831,15 +899,16 @@
 
         const fileData = await getRes.json();
         const decoded = decodeURIComponent(escape(atob(fileData.content.replace(/\n/g, ""))));
-        const latestRecords = JSON.parse(decoded);
+        const parsed = JSON.parse(decoded);
+        const list = Array.isArray(parsed) ? parsed : (parsed.visitors || []);
 
-        const target = latestRecords.find(v => v.id.toUpperCase() === id.toUpperCase());
+        const target = list.find(v => String(v.id || "").toUpperCase() === id.toUpperCase());
         if (!target) return false;
 
         target.startedSavingPledge = true;
         target.pledgeTimestamp = nowStr;
 
-        const encodedContent = btoa(unescape(encodeURIComponent(JSON.stringify(latestRecords, null, 2))));
+        const encodedContent = btoa(unescape(encodeURIComponent(JSON.stringify(parsed, null, 2))));
         const putRes = await fetch(API_DATA_URL, {
           method: "PUT",
           headers,
@@ -851,7 +920,7 @@
         });
 
         if (putRes.ok) {
-          allVisitors = latestRecords;
+          allVisitors = list.map(normalizeVisitorRecord);
           return true;
         }
         if (putRes.status !== 409) return false;
@@ -1121,11 +1190,11 @@
       html += buildSegmentRow("Q3: Yes — Knows Compounding", list.filter(v => v.knowsCompounding === "Yes"), total);
       html += buildSegmentRow("Q3: No — Unaware of Compounding", list.filter(v => v.knowsCompounding === "No"), total);
 
-      html += `<tr class="seg-group-header"><td colspan="9">Segment 4: Post-Slip Action Pledge Status (QR Verification)</td></tr>`;
+      html += `<tr class="seg-group-header"><td colspan="9">Segment 4: Post-Slip Action Pledge Status</td></tr>`;
       html += buildSegmentRow("Pledged: Yes (Committed to Saving)", list.filter(v => v.startedSavingPledge), total);
       html += buildSegmentRow("Pledged: No (Not Yet Committed)", list.filter(v => !v.startedSavingPledge), total);
 
-      html += `<tr class="seg-group-header"><td colspan="9">Segment 5: Life-Stage Goals (Q4 — Age + 5 Mapping)</td></tr>`;
+      html += `<tr class="seg-group-header"><td colspan="9">Segment 5: Life-Stage Goals (Q4)</td></tr>`;
       const allGoals = [
         "Education / Career",
         "Marriage",
@@ -1133,7 +1202,8 @@
         "Child Education",
         "Retirement",
         "Health Care",
-        "Grandchildren Support"
+        "Grandchildren Support",
+        "Family Legacy"
       ];
       allGoals.forEach(g => {
         html += buildSegmentRow(`Goal: ${g}`, list.filter(v => v.goal === g), total);
@@ -1196,7 +1266,7 @@
           <td>${v.savesHabit === "Yes" ? '<span class="badge-yes">Yes</span>' : '<span class="badge-no">No</span>'}</td>
           <td><strong>${v.extraMoneyAction}</strong></td>
           <td>${v.knowsCompounding === "Yes" ? '<span class="badge-yes">Yes</span>' : '<span class="badge-no">No</span>'}</td>
-          <td>${v.age ? v.age + "y" : v.ageGroup} &rarr; ${v.goal} (${v.horizonYears}y)</td>
+          <td>${v.age ? v.age + "y" : (v.ageGroup || "-")} &rarr; ${v.goal} (${v.horizonYears}y)</td>
           <td>${v.delayYears}y</td>
           <td>${fmtINR(v.dailySaving)}</td>
           <td style="color:#15803d; font-weight:700;">${fmtINR(v.fvDelayed)}</td>
