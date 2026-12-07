@@ -750,5 +750,22 @@
     "fvNoDelay": 239188,
     "delayLoss": 113971,
     "source": "Arduino Kiosk"
+  },
+  {
+    "id": "DPS-1046",
+    "timestamp": "07/12/26 13:02",
+    "q1Save": "Yes",
+    "q2Extra": "Spend",
+    "q3Comp": "Yes",
+    "age": 9,
+    "goal": "Marriage",
+    "goalAge": 30,
+    "horizonN": 21,
+    "delayYrs": 4,
+    "dailyAmt": 6,
+    "fvWithDelay": 72268,
+    "fvNoDelay": 105133,
+    "delayLoss": 32865,
+    "source": "Arduino Kiosk"
   }
 ]
