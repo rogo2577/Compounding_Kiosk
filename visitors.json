@@ -1308,6 +1308,8 @@
     "fv": 46449524,
     "estimatedCorpus": 46449524,
     "loss": 0,
-    "costOfDelay": 0
+    "costOfDelay": 0,
+    "startedSavingPledge": true,
+    "pledgeTimestamp": "8/12/2026, 11:34:17 am"
   }
 ]
