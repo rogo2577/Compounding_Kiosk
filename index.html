@@ -1,1318 +1,425 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>DPS Ranchi — Compounding Kiosk & Behavioral Finance Analytics</title>
-  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>PVUNL Daily Gatepass Queue & Token Desk</title>
   <style>
     :root {
-      --primary: #0f172a;
-      --accent: #0284c7;
-      --success: #16a34a;
-      --warning: #d97706;
-      --danger: #dc2626;
-      --bg: #f1f5f9;
+      --primary: #0f4c81;
+      --accent: #0d9488;
+      --bg: #f4f6f9;
       --card: #ffffff;
+      --text: #1e293b;
+      --muted: #64748b;
       --border: #e2e8f0;
     }
-    * { box-sizing: border-box; }
-    body {
-      margin: 0;
-      font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
-      background: var(--bg);
-      color: #1e293b;
-      line-height: 1.5;
-    }
+    * { box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+    body { margin: 0; background: var(--bg); color: var(--text); padding: 16px; }
+    .container { max-width: 980px; margin: 0 auto; }
     header {
-      background: linear-gradient(135deg, #0f172a 0%, #1e3a8a 100%);
-      color: #ffffff;
-      padding: 22px 20px;
-      text-align: center;
-      box-shadow: 0 4px 12px rgba(0,0,0,0.12);
+      background: var(--primary); color: #fff; padding: 16px 20px;
+      border-radius: 10px; margin-bottom: 16px;
+      display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px;
     }
-    header h1 { margin: 0; font-size: 22px; letter-spacing: 0.4px; }
-    header .motto { font-size: 13px; color: #93c5fd; margin-top: 2px; font-weight: 600; }
-    header .sub { font-size: 12px; color: #cbd5e1; margin-top: 6px; }
-
-    .container { max-width: 1180px; margin: 20px auto; padding: 0 16px 40px; }
-
-    .auth-bar {
-      background: #ffffff;
-      border: 1px solid #cbd5e1;
-      border-left: 4px solid var(--success);
-      border-radius: 8px;
-      padding: 10px 14px;
-      font-size: 12px;
-      color: #334155;
-      display: flex;
-      flex-wrap: wrap;
-      justify-content: space-between;
-      align-items: center;
-      gap: 8px;
-      margin-bottom: 18px;
-    }
-    .auth-bar code { background: #f1f5f9; padding: 2px 6px; border-radius: 4px; font-weight: 600; }
-
-    .tabs {
-      display: flex;
-      gap: 8px;
-      margin-bottom: 18px;
-      flex-wrap: wrap;
-    }
-    .tab-btn {
-      padding: 10px 18px;
-      background: #ffffff;
-      border: 1px solid #cbd5e1;
-      border-radius: 8px;
-      font-weight: 600;
-      font-size: 14px;
-      cursor: pointer;
-      color: #334155;
-      transition: all 0.15s;
-    }
-    .tab-btn.active {
-      background: var(--accent);
-      color: #ffffff;
-      border-color: var(--accent);
-    }
-
-    .panel { display: none; }
-    .panel.active { display: block; }
-
-    .card {
-      background: var(--card);
-      border-radius: 10px;
-      padding: 20px;
-      box-shadow: 0 2px 10px rgba(0,0,0,0.05);
-      border: 1px solid var(--border);
-      margin-bottom: 18px;
-    }
-    .card h2 { margin: 0 0 12px; font-size: 17px; color: var(--primary); }
-
-    .admin-token-bar {
-      background: #f8fafc;
-      border: 1px dashed #94a3b8;
-      border-radius: 8px;
-      padding: 10px 14px;
-      margin-bottom: 14px;
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      justify-content: space-between;
-      gap: 10px;
-      font-size: 12.5px;
-    }
-    .admin-token-bar input {
-      padding: 6px 10px;
-      border: 1px solid #cbd5e1;
-      border-radius: 6px;
-      font-size: 12.5px;
-      width: 240px;
-    }
-
-    .filter-bar {
-      background: #f8fafc;
-      border: 1px solid #cbd5e1;
-      border-radius: 10px;
-      padding: 14px 16px;
-      margin-bottom: 16px;
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(155px, 1fr));
-      gap: 12px;
-      align-items: end;
-    }
-    .filter-item { display: flex; flex-direction: column; gap: 4px; }
-    .filter-item label { font-size: 11px; font-weight: 700; text-transform: uppercase; color: #475569; }
-    .filter-item select, .filter-item input[type="date"] {
-      padding: 8px 10px;
-      border: 1px solid #cbd5e1;
-      border-radius: 6px;
-      font-size: 13px;
-      font-weight: 600;
-      background: #ffffff;
-      color: #0f172a;
-      width: 100%;
-    }
-
-    .search-row { display: flex; gap: 10px; margin-bottom: 16px; flex-wrap: wrap; }
-    .search-row input {
-      flex: 1;
-      min-width: 200px;
-      padding: 10px 14px;
-      border: 1px solid #cbd5e1;
-      border-radius: 8px;
-      font-size: 15px;
-      text-transform: uppercase;
-    }
+    header h1 { margin: 0; font-size: 1.25rem; }
+    .meta { font-size: 0.85rem; opacity: 0.9; }
+    .header-actions { display: flex; gap: 8px; flex-wrap: wrap; }
     .btn {
-      padding: 9px 16px;
-      background: var(--accent);
-      color: #fff;
-      border: none;
-      border-radius: 8px;
-      font-weight: 600;
-      cursor: pointer;
-      font-size: 13.5px;
+      padding: 8px 14px; border: none; border-radius: 6px; cursor: pointer;
+      font-weight: 600; font-size: 0.85rem; transition: 0.2s;
     }
-    .btn:hover { background: #0369a1; }
-    .btn:disabled { background: #94a3b8; cursor: not-allowed; }
-    .btn-secondary { background: #475569; width: 100%; }
-    .btn-secondary:hover { background: #334155; }
-    .btn-success { background: var(--success); }
-    .btn-success:hover { background: #15803d; }
-    .btn-mini {
-      padding: 4px 10px;
-      font-size: 11.5px;
-      border-radius: 6px;
-      background: #0284c7;
-      color: #fff;
-      border: none;
-      font-weight: 600;
-      cursor: pointer;
-    }
-    .btn-mini:hover { background: #0369a1; }
+    .btn-light { background: #fff; color: var(--primary); }
+    .btn-accent { background: var(--accent); color: #fff; }
+    .btn-primary { background: var(--primary); color: #fff; }
+    .btn-sm { padding: 5px 10px; font-size: 0.78rem; }
 
-    .receipt-box {
-      max-width: 440px;
-      margin: 0 auto;
-      background: #fffbeb;
-      border: 2px dashed #d97706;
-      border-radius: 10px;
-      padding: 20px;
-      font-family: 'Consolas', 'Courier New', monospace;
-      font-size: 14px;
+    /* Entry Drawer & Token Slip */
+    .panel {
+      background: var(--card); border: 1px solid var(--border); border-radius: 10px;
+      padding: 16px; margin-bottom: 16px; display: none;
     }
-    .receipt-center { text-align: center; }
-    .receipt-divider { border-top: 1px dashed #92400e; margin: 10px 0; }
-    .receipt-row { display: flex; justify-content: space-between; margin: 5px 0; }
-    .highlight-corpus { font-size: 16px; font-weight: 800; color: #15803d; }
-    .highlight-loss { font-weight: 700; color: #dc2626; }
+    .panel.open { display: block; }
+    .form-grid {
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 12px; margin-top: 12px;
+    }
+    .field label { display: block; font-size: 0.78rem; font-weight: 600; color: var(--muted); margin-bottom: 4px; }
+    .field input, .field select {
+      width: 100%; padding: 8px 10px; border: 1px solid var(--border); border-radius: 6px; font-size: 0.9rem;
+    }
+    .token-slip {
+      background: #f0fdfa; border: 2px dashed var(--accent); border-radius: 8px;
+      padding: 14px; margin-top: 12px; display: none; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px;
+    }
+    .token-number { font-size: 1.6rem; font-weight: 800; color: var(--primary); letter-spacing: 1px; }
 
-    .pledge-box {
-      margin-top: 16px;
-      padding: 16px;
-      background: #ecfdf5;
-      border: 1.5px solid #34d399;
-      border-radius: 8px;
-      font-family: 'Segoe UI', sans-serif;
+    /* Tabs & Stats */
+    .tabs { display: flex; gap: 8px; overflow-x: auto; padding-bottom: 8px; margin-bottom: 16px; }
+    .tab-btn {
+      border: 1px solid var(--border); background: var(--card); color: var(--text);
+      padding: 8px 16px; border-radius: 20px; cursor: pointer; font-weight: 600; white-space: nowrap;
     }
-    .pledge-label {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-      font-weight: 700;
-      font-size: 15px;
-      color: #065f46;
-      cursor: pointer;
+    .tab-btn.active { background: var(--primary); color: #fff; border-color: var(--primary); }
+    .summary-bar {
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+      gap: 12px; margin-bottom: 16px;
     }
-    .pledge-label input[type="checkbox"] { width: 22px; height: 22px; accent-color: #16a34a; cursor: pointer; }
-    .pledge-submit-btn {
-      width: 100%;
-      margin-top: 12px;
-      padding: 12px 16px;
-      background: #16a34a;
-      color: #ffffff;
-      border: none;
-      border-radius: 8px;
-      font-size: 15px;
-      font-weight: 700;
-      cursor: pointer;
-      box-shadow: 0 2px 6px rgba(22, 163, 74, 0.3);
+    .stat-card {
+      background: var(--card); padding: 14px; border-radius: 8px;
+      border: 1px solid var(--border); text-align: center;
     }
-    .pledge-submit-btn:hover { background: #15803d; }
-    .pledge-submit-btn:disabled { background: #9ca3af; box-shadow: none; cursor: not-allowed; }
+    .stat-card .num { font-size: 1.5rem; font-weight: 700; color: var(--primary); }
+    .stat-card .label { font-size: 0.8rem; color: var(--muted); }
 
-    /* THANK YOU POPUP MODAL */
-    .modal-backdrop {
-      display: none;
-      position: fixed;
-      inset: 0;
-      background: rgba(15, 23, 42, 0.65);
-      z-index: 9999;
-      align-items: center;
-      justify-content: center;
-      padding: 16px;
+    /* Cards */
+    .card-list { display: flex; flex-direction: column; gap: 10px; }
+    .app-card {
+      background: var(--card); border: 1px solid var(--border); border-radius: 8px;
+      padding: 14px 16px; display: flex; justify-content: space-between;
+      align-items: center; flex-wrap: wrap; gap: 12px;
     }
-    .modal-backdrop.open { display: flex; }
-    .modal-card {
-      background: #ffffff;
-      max-width: 400px;
-      width: 100%;
-      border-radius: 14px;
-      padding: 26px 22px;
-      text-align: center;
-      box-shadow: 0 20px 40px rgba(0,0,0,0.25);
-      border-top: 6px solid #16a34a;
-      animation: popIn 0.2s ease-out;
+    .app-info h3 { margin: 0 0 4px 0; font-size: 1rem; }
+    .app-info p { margin: 2px 0; font-size: 0.85rem; color: var(--muted); }
+    .actions-col { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .badge { padding: 4px 10px; border-radius: 12px; font-size: 0.78rem; font-weight: 600; }
+    .Pending { background: #fef3c7; color: #92400e; }
+    .In-Progress { background: #dbeafe; color: #1e40af; }
+    .Ready-for-Issue, .Cleared { background: #dcfce7; color: #166534; }
+    .dept-tag {
+      background: #e2e8f0; color: #334155; padding: 2px 8px;
+      border-radius: 4px; font-size: 0.75rem; font-weight: 600; margin-right: 6px;
     }
-    @keyframes popIn {
-      from { transform: scale(0.9); opacity: 0; }
-      to { transform: scale(1); opacity: 1; }
-    }
-    .modal-icon {
-      width: 56px;
-      height: 56px;
-      border-radius: 50%;
-      background: #dcfce7;
-      color: #16a34a;
-      font-size: 30px;
-      font-weight: 800;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      margin: 0 auto 12px;
-    }
-    .modal-card h3 { margin: 0 0 8px; font-size: 21px; color: #0f172a; }
-    .modal-card p { margin: 0 0 18px; font-size: 14px; color: #475569; line-height: 1.55; }
-
-    .kpi-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
-      gap: 12px;
-      margin-bottom: 18px;
-    }
-    .kpi {
-      background: #ffffff;
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      padding: 14px 16px;
-    }
-    .kpi .label { font-size: 11px; color: #64748b; text-transform: uppercase; font-weight: 700; }
-    .kpi .val { font-size: 22px; font-weight: 800; color: var(--primary); margin-top: 4px; }
-    .kpi .sub-kpi { font-size: 11.5px; color: #64748b; margin-top: 2px; }
-
-    .charts-grid-3 {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(290px, 1fr));
-      gap: 16px;
-      margin-bottom: 18px;
-    }
-    .charts-grid-2 {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(340px, 1fr));
-      gap: 16px;
-      margin-bottom: 18px;
-    }
-    .chart-box { position: relative; height: 240px; width: 100%; }
-
-    .table-wrap { overflow-x: auto; }
-    table { width: 100%; border-collapse: collapse; font-size: 13px; }
-    th, td { padding: 9px 10px; border-bottom: 1px solid var(--border); text-align: left; }
-    th { background: #f8fafc; font-weight: 700; color: #334155; }
-    tr.seg-group-header td {
-      background: #e2e8f0;
-      font-weight: 800;
-      color: #0f172a;
-      font-size: 12px;
-      text-transform: uppercase;
-      letter-spacing: 0.4px;
-    }
-    .badge-yes { background: #dcfce7; color: #166534; padding: 3px 8px; border-radius: 99px; font-weight: 700; font-size: 11px; }
-    .badge-no { background: #fee2e2; color: #991b1b; padding: 3px 8px; border-radius: 99px; font-weight: 700; font-size: 11px; }
-    .badge-pend { background: #f1f5f9; color: #475569; padding: 3px 8px; border-radius: 99px; font-weight: 600; font-size: 11px; }
   </style>
 </head>
 <body>
-
-  <header>
-    <h1>DPS RANCHI — Compounding & Behavioral Finance Kiosk</h1>
-    <div class="motto">Service Before Self • School Exhibition Empirical Study (2026)</div>
-    <div class="sub">Hardware-to-Cloud Financial Literacy Telemetry • 7.0% p.a. Start-of-Year Annuity Model</div>
-  </header>
-
   <div class="container">
-    <div class="auth-bar" id="authBar">
-      <span><strong>Server Source:</strong> <code>github.com/rogo2577/Compounding_Kiosk</code></span>
-      <span><strong>Latest Commit SHA:</strong> <code id="commitSha">Verifying...</code></span>
-      <span><strong>Last Synced:</strong> <code id="lastSyncTime">Loading...</code></span>
+    <header>
+      <div>
+        <h1>Today's Gatepass Work Queue</h1>
+        <div class="meta" id="lastUpdated">Loading schedule...</div>
+      </div>
+      <div class="header-actions">
+        <button class="btn btn-accent" onclick="togglePanel('entryPanel')">+ New Worker Entry</button>
+        <button class="btn btn-light" onclick="togglePanel('authPanel')">🔑 Desk Key</button>
+        <button class="btn btn-light" onclick="loadData()">↻ Refresh</button>
+      </div>
+    </header>
+
+    <!-- One-time Browser Auth Panel -->
+    <div class="panel" id="authPanel">
+      <strong>Operator Desk Authorization (Saved Locally in This Browser)</strong>
+      <p style="font-size:0.82rem; color:var(--muted); margin:4px 0 8px;">
+        Enter your GitHub Fine-Grained Token (with Contents Read/Write permission) to enable live worker entry and status updates.
+      </p>
+      <div style="display:flex; gap:8px; flex-wrap:wrap;">
+        <input type="password" id="ghTokenInput" placeholder="github_pat_..." style="flex:1; min-width:220px; padding:8px; border:1px solid var(--border); border-radius:6px;" />
+        <button class="btn btn-primary" onclick="saveToken()">Save Key</button>
+      </div>
+    </div>
+
+    <!-- New Worker Entry & Token Generator Panel -->
+    <div class="panel" id="entryPanel">
+      <strong>New Worker Gatepass Registration & Token Generation</strong>
+      <div class="form-grid">
+        <div class="field">
+          <label>Worker Full Name *</label>
+          <input type="text" id="wName" placeholder="e.g. Rajesh Mahato" />
+        </div>
+        <div class="field">
+          <label>Contractor / Agency *</label>
+          <input type="text" id="wContractor" placeholder="e.g. BHEL C&I / Shriram" />
+        </div>
+        <div class="field">
+          <label>Starting Department</label>
+          <select id="wDept">
+            <option value="Medical">Medical (Day 1 Blood Test)</option>
+            <option value="Safety">Safety (Day 1 Induction)</option>
+            <option value="HR">HR / CLIMS</option>
+            <option value="EIC">EIC Clearance</option>
+            <option value="CISF">CISF Gatepass Issue</option>
+          </select>
+        </div>
+        <div class="field">
+          <label>Induction Batch Slot (Auto/Manual)</label>
+          <select id="wSlot">
+            <option value="AUTO">Auto-Assign (10 AM / 3 PM)</option>
+            <option value="10:00 AM - 12:00 PM">Slot 1 (10:00 AM - 12:00 PM)</option>
+            <option value="03:00 PM - 05:00 PM">Slot 2 (03:00 PM - 05:00 PM)</option>
+          </select>
+        </div>
+      </div>
+      <div style="margin-top:12px; display:flex; gap:10px; align-items:center;">
+        <button class="btn btn-primary" id="submitBtn" onclick="createWorkerEntry()">Generate Token & Add to Queue</button>
+        <span id="saveStatus" style="font-size:0.85rem; color:var(--muted);"></span>
+      </div>
+
+      <!-- Generated Token Receipt -->
+      <div class="token-slip" id="tokenSlip">
+        <div>
+          <div style="font-size:0.75rem; font-weight:700; color:var(--accent);">GATEPASS QUEUE TOKEN GENERATED</div>
+          <div class="token-number" id="slipToken">GP-0000</div>
+          <div id="slipDetails" style="font-size:0.85rem; color:var(--text);"></div>
+        </div>
+        <button class="btn btn-accent" onclick="window.print()">🖨️ Print Slip</button>
+      </div>
     </div>
 
     <div class="tabs">
-      <button class="tab-btn active" onclick="switchTab('slipTab', this)">1. Visitor Slip & Saving Pledge</button>
-      <button class="tab-btn" onclick="switchTab('analyticsTab', this)">2. Behavioral & Segmented Analytics</button>
-      <button class="tab-btn" onclick="switchTab('recordsTab', this)">3. Live Exhibition Log</button>
+      <button class="tab-btn active" onclick="filterDept('ALL', this)">All Departments</button>
+      <button class="tab-btn" onclick="filterDept('Medical', this)">Medical (Blood/Vertigo)</button>
+      <button class="tab-btn" onclick="filterDept('Safety', this)">Safety (Induction)</button>
+      <button class="tab-btn" onclick="filterDept('HR', this)">HR / CLIMS</button>
+      <button class="tab-btn" onclick="filterDept('EIC', this)">EIC Clearance</button>
+      <button class="tab-btn" onclick="filterDept('CISF', this)">CISF</button>
     </div>
 
-    <!-- TAB 1: VISITOR SLIP VERIFICATION & PLEDGE -->
-    <div id="slipTab" class="panel active">
-      <div class="card">
-        <h2>Verify Your Receipt & Commit to Saving</h2>
-        <div class="search-row">
-          <input type="text" id="idSearchInput" placeholder="Enter Receipt ID (e.g., DPS-1047)">
-          <button class="btn" onclick="lookupSlip()">Find My Slip</button>
-        </div>
-        <div id="slipResultArea">
-          <p style="color:#64748b; font-size:14px;">Enter your Receipt ID above to view your start-of-year compounding projection and submit your saving pledge.</p>
-        </div>
-      </div>
+    <div class="summary-bar">
+      <div class="stat-card"><div class="num" id="totalCount">0</div><div class="label">Total Tasks Today</div></div>
+      <div class="stat-card"><div class="num" id="pendingCount">0</div><div class="label">Pending Action</div></div>
+      <div class="stat-card"><div class="num" id="readyCount">0</div><div class="label">In Progress / Cleared</div></div>
     </div>
 
-    <!-- TAB 2: BEHAVIORAL & SEGMENTED ANALYTICS -->
-    <div id="analyticsTab" class="panel">
-      <div class="filter-bar">
-        <div class="filter-item">
-          <label>Q1. Saves Money?</label>
-          <select id="fSave" onchange="applyAnalyticsFilters()">
-            <option value="ALL">All Visitors</option>
-            <option value="Yes">Yes (Saves)</option>
-            <option value="No">No (Does Not Save)</option>
-          </select>
-        </div>
-        <div class="filter-item">
-          <label>Q2. Extra Money</label>
-          <select id="fExtra" onchange="applyAnalyticsFilters()">
-            <option value="ALL">All Actions</option>
-            <option value="Spend">Spend</option>
-            <option value="Save">Save</option>
-            <option value="Invest">Invest</option>
-          </select>
-        </div>
-        <div class="filter-item">
-          <label>Q3. Knows Comp?</label>
-          <select id="fComp" onchange="applyAnalyticsFilters()">
-            <option value="ALL">All Visitors</option>
-            <option value="Yes">Yes (Knows)</option>
-            <option value="No">No (Unaware)</option>
-          </select>
-        </div>
-        <div class="filter-item">
-          <label>Q4. Goal Category</label>
-          <select id="fGoal" onchange="applyAnalyticsFilters()">
-            <option value="ALL">All Goals</option>
-            <option value="Education / Career">Education / Career (22)</option>
-            <option value="Marriage">Marriage (30)</option>
-            <option value="Home">Home (40)</option>
-            <option value="Child Education">Child Education (50)</option>
-            <option value="Retirement">Retirement (60)</option>
-            <option value="Health Care">Health Care (70)</option>
-            <option value="Grandchildren Support">Grandchildren Support (80)</option>
-            <option value="Family Legacy">Family Legacy (85)</option>
-          </select>
-        </div>
-        <div class="filter-item">
-          <label>Pledge Status</label>
-          <select id="fPledge" onchange="applyAnalyticsFilters()">
-            <option value="ALL">All Statuses</option>
-            <option value="Yes">Pledged (Committed)</option>
-            <option value="No">Not Yet Pledged</option>
-          </select>
-        </div>
-        <div class="filter-item">
-          <button class="btn btn-secondary" onclick="resetAnalyticsFilters()">Reset Cohort Filters</button>
-        </div>
-      </div>
-
-      <div class="kpi-grid">
-        <div class="kpi">
-          <div class="label">Filtered Participants</div>
-          <div class="val" id="kpiVisitors">0</div>
-          <div class="sub-kpi" id="kpiVisitorsSub">of 0 total records</div>
-        </div>
-        <div class="kpi">
-          <div class="label">Existing Savers (Q1)</div>
-          <div class="val" style="color:#0284c7;" id="kpiSaveRate">0%</div>
-          <div class="sub-kpi" id="kpiSaveSub">0 Yes / 0 No</div>
-        </div>
-        <div class="kpi">
-          <div class="label">Know Compounding (Q3)</div>
-          <div class="val" style="color:#7c3aed;" id="kpiCompRate">0%</div>
-          <div class="sub-kpi" id="kpiCompSub">0 Yes / 0 No</div>
-        </div>
-        <div class="kpi">
-          <div class="label">Avg. Daily Save (Q5)</div>
-          <div class="val" id="kpiAvgDaily">₹ 0</div>
-          <div class="sub-kpi" id="kpiAvgDelay">Avg Delay: 0.0 yrs</div>
-        </div>
-        <div class="kpi">
-          <div class="label">Avg. Cost of Delay</div>
-          <div class="val" style="color:#dc2626;" id="kpiAvgLoss">₹ 0</div>
-          <div class="sub-kpi">7.0% Start-of-Year</div>
-        </div>
-        <div class="kpi">
-          <div class="label">Pledge Rate</div>
-          <div class="val" style="color:#16a34a;" id="kpiPledgeRate">0%</div>
-          <div class="sub-kpi" id="kpiPledgeSub">0 Pledged / 0 Pending</div>
-        </div>
-      </div>
-
-      <div class="charts-grid-3">
-        <div class="card">
-          <h2>Q1. Do They Save Money?</h2>
-          <div class="chart-box"><canvas id="saveChart"></canvas></div>
-        </div>
-        <div class="card">
-          <h2>Q2. Extra Money: Spend / Save / Invest</h2>
-          <div class="chart-box"><canvas id="extraChart"></canvas></div>
-        </div>
-        <div class="card">
-          <h2>Q3. Do They Know Compounding?</h2>
-          <div class="chart-box"><canvas id="compChart"></canvas></div>
-        </div>
-      </div>
-
-      <div class="charts-grid-2">
-        <div class="card">
-          <h2>Q4. Life-Stage Goal Distribution</h2>
-          <div class="chart-box"><canvas id="goalChart"></canvas></div>
-        </div>
-        <div class="card">
-          <h2>Pledged vs. Not Pledged by Extra Money Habit</h2>
-          <div class="chart-box"><canvas id="pledgeSegmentChart"></canvas></div>
-        </div>
-      </div>
-
-      <div class="card">
-        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-bottom:12px;">
-          <h2 style="margin:0;">Segmented Cohort Breakdown (Across Every Category)</h2>
-          <button class="btn btn-success" onclick="exportAnalyticsCSV()">Download Analytics Dataset (CSV)</button>
-        </div>
-        <div class="table-wrap">
-          <table>
-            <thead>
-              <tr>
-                <th>Segment Category</th>
-                <th>Participants</th>
-                <th>Share (%)</th>
-                <th>Avg. Daily Save</th>
-                <th>Avg. Delay</th>
-                <th>Avg. Est. Corpus</th>
-                <th>Avg. Cost of Delay</th>
-                <th>Pledged (Yes / No)</th>
-                <th>Pledge Rate</th>
-              </tr>
-            </thead>
-            <tbody id="segmentTableBody">
-              <tr><td colspan="9">Loading segment analytics...</td></tr>
-            </tbody>
-          </table>
-        </div>
-      </div>
-    </div>
-
-    <!-- TAB 3: LIVE EXHIBITION LOG (DATEWISE FILTERING + LAPTOP PLEDGE SYNC) -->
-    <div id="recordsTab" class="panel">
-      <div class="card">
-        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-bottom:12px;">
-          <h2 style="margin:0;">Authenticated Exhibition Log (<span id="logCountLabel">0</span> of <span id="logTotalLabel">0</span>)</h2>
-          <div style="display:flex; gap:8px; flex-wrap:wrap;">
-            <button class="btn btn-success" onclick="exportFilteredLogCSV()">Export Filtered Log (CSV)</button>
-            <button class="btn" onclick="loadAllData(false)">Refresh Data</button>
-          </div>
-        </div>
-
-        <div class="admin-token-bar">
-          <div>
-            <strong>Exhibition Laptop GitHub Sync:</strong>
-            <span id="laptopTokenStatus" style="color:#64748b;">Paste your <code>github_pat_...</code> once on this laptop to sync pledges to GitHub.</span>
-          </div>
-          <div style="display:flex; gap:6px; align-items:center;">
-            <input type="password" id="laptopTokenInput" placeholder="github_pat_... (Laptop browser only)">
-            <button class="btn-mini" onclick="saveLaptopToken()">Save on Laptop</button>
-          </div>
-        </div>
-
-        <div class="filter-bar">
-          <div class="filter-item">
-            <label>Select Exhibition Date</label>
-            <select id="logDateSelect" onchange="onLogDropdownChange()">
-              <option value="ALL">All Dates</option>
-            </select>
-          </div>
-          <div class="filter-item">
-            <label>From Date</label>
-            <input type="date" id="logDateFrom" onchange="onLogRangeChange()">
-          </div>
-          <div class="filter-item">
-            <label>To Date</label>
-            <input type="date" id="logDateTo" onchange="onLogRangeChange()">
-          </div>
-          <div class="filter-item">
-            <button class="btn btn-secondary" onclick="resetLogDateFilters()">Reset Dates</button>
-          </div>
-        </div>
-
-        <div class="table-wrap">
-          <table>
-            <thead>
-              <tr>
-                <th>ID</th>
-                <th>Date & Time</th>
-                <th>Q1: Save?</th>
-                <th>Q2: Extra ₹</th>
-                <th>Q3: Comp?</th>
-                <th>Q4: Age &rarr; Goal</th>
-                <th>Q6: Delay</th>
-                <th>Q5: Daily Save</th>
-                <th>Est. Corpus</th>
-                <th>Cost of Delay</th>
-                <th>Pledged?</th>
-              </tr>
-            </thead>
-            <tbody id="recordsTableBody">
-              <tr><td colspan="11">Loading records from GitHub...</td></tr>
-            </tbody>
-          </table>
-        </div>
-      </div>
-    </div>
-  </div>
-
-  <!-- THANK YOU POPUP MODAL -->
-  <div class="modal-backdrop" id="thankYouModal" onclick="if(event.target===this) closeThankYouModal()">
-    <div class="modal-card">
-      <div class="modal-icon">&#10003;</div>
-      <h3>Thank You for Your Pledge!</h3>
-      <p id="thankYouModalText">Your commitment to start saving has been recorded.</p>
-      <button class="btn btn-success" style="width:100%; padding:11px;" onclick="closeThankYouModal()">Done</button>
-    </div>
+    <div class="card-list" id="appList"></div>
   </div>
 
   <script>
-    const GITHUB_USER  = "rogo2577";
-    const REPO_NAME    = "Compounding_Kiosk";
-    const API_DATA_URL = `https://api.github.com/repos/${GITHUB_USER}/${REPO_NAME}/contents/visitors.json`;
-    const RAW_DATA_URL = `https://raw.githubusercontent.com/${GITHUB_USER}/${REPO_NAME}/main/visitors.json`;
-    const COMMIT_URL   = `https://api.github.com/repos/${GITHUB_USER}/${REPO_NAME}/commits?path=visitors.json&per_page=1`;
+    // Auto-detect GitHub owner and repo from *.github.io URL
+    const hostParts = window.location.hostname.split('.');
+    const pathParts = window.location.pathname.split('/').filter(Boolean);
+    const GITHUB_OWNER = hostParts[0] || 'rogo2577';
+    const GITHUB_REPO = pathParts[0] || 'pvunl-gatepass-tracker';
+    const FILE_PATH = 'applications.json';
 
-    let allVisitors = [];
-    let filteredAnalyticsVisitors = [];
-    let filteredLogVisitors = [];
+    let allApplications = [];
+    let currentSha = '';
+    let currentDept = 'ALL';
 
-    let saveChartInst = null;
-    let extraChartInst = null;
-    let compChartInst = null;
-    let goalChartInst = null;
-    let pledgeSegChartInst = null;
-
-    function normalizeVisitorRecord(v) {
-      const savesHabit = v.q1Save || v.savesHabit || "Unknown";
-      const extraMoneyAction = v.q2Extra || v.extraMoneyAction || "Unknown";
-      const knowsCompounding = v.q3Comp || v.knowsCompounding || "Unknown";
-
-      const ageVal = Number(v.age ?? 0);
-      const goalName = v.goal || "Unknown";
-      const goalAgeVal = Number(v.goalAge ?? 0);
-
-      const rawHorizon = v.horizonN ?? v.horizonYears;
-      const horizonYears = rawHorizon !== undefined && rawHorizon !== null && rawHorizon !== ""
-        ? Number(rawHorizon)
-        : (goalAgeVal > ageVal && ageVal > 0 ? goalAgeVal - ageVal : 0);
-
-      const delayYears = Number(v.delayYrs ?? v.delayYears ?? 0);
-      const dailySaving = Number(v.dailyAmt ?? v.dailySaving ?? 0);
-
-      const activeYrs = Math.max(0, horizonYears - delayYears);
-      const totalInvested = v.totalInvested !== undefined && v.totalInvested !== null
-        ? Number(v.totalInvested)
-        : (dailySaving * 365 * activeYrs);
-
-      const fvDelayed = Number(v.fvWithDelay ?? v.fvDelayed ?? 0);
-      const fvImmediate = Number(v.fvNoDelay ?? v.fvImmediate ?? 0);
-      const costOfDelay = v.delayLoss !== undefined && v.delayLoss !== null
-        ? Number(v.delayLoss)
-        : (v.costOfDelay !== undefined && v.costOfDelay !== null
-            ? Number(v.costOfDelay)
-            : Math.max(0, fvImmediate - fvDelayed));
-
-      return {
-        ...v,
-        id: v.id || "UNKNOWN",
-        timestamp: v.timestamp || "",
-        savesHabit,
-        extraMoneyAction,
-        knowsCompounding,
-        age: ageVal || null,
-        goal: goalName,
-        goalAge: goalAgeVal || null,
-        horizonYears,
-        delayYears,
-        dailySaving,
-        totalInvested,
-        fvDelayed,
-        fvImmediate,
-        costOfDelay,
-        startedSavingPledge: Boolean(v.startedSavingPledge)
-      };
+    function togglePanel(id) {
+      document.getElementById(id).classList.toggle('open');
     }
 
-    function getBehavioralPunchline(saveHabit, extraMoney) {
-      if (saveHabit === "Yes") {
-        if (extraMoney === "Spend")  return "SAVING COINS, BURNING LAKHS!";
-        if (extraMoney === "Save")   return "GULLAK CASH SHRINKS-INVEST IT!";
-        if (extraMoney === "Invest") return "FUTURE CROREPATI MINDSET!";
-      } else if (saveHabit === "No") {
-        if (extraMoney === "Spend")  return "TODAY'S SAMOSA = LAKHS LOST!";
-        if (extraMoney === "Save")   return "SPARE CASH WON'T BUILD LAKHS!";
-        if (extraMoney === "Invest") return "BONUS NEEDS DAILY DISCIPLINE!";
-      }
-      return "SAVE TODAY, SECURE TOMORROW!";
+    function saveToken() {
+      const val = document.getElementById('ghTokenInput').value.trim();
+      if (!val) return alert('Paste a valid GitHub token first.');
+      localStorage.setItem('gp_gh_token', val);
+      alert('Desk Key saved in this browser!');
+      togglePanel('authPanel');
     }
 
-    function getLaptopToken() {
-      return (localStorage.getItem("dps_fine_grained_token") || "").trim();
+    function getAuthToken() {
+      return localStorage.getItem('gp_gh_token') || '';
     }
 
-    function saveLaptopToken() {
-      const val = document.getElementById("laptopTokenInput").value.trim();
-      if (!val) return;
-      localStorage.setItem("dps_fine_grained_token", val);
-      updateLaptopTokenUI();
-    }
-
-    function updateLaptopTokenUI() {
-      const tok = getLaptopToken();
-      const input = document.getElementById("laptopTokenInput");
-      const status = document.getElementById("laptopTokenStatus");
-      if (tok) {
-        input.value = tok;
-        status.style.color = "#15803d";
-        status.innerHTML = `<strong>Active on this browser</strong> — Pledges sync directly to GitHub <code>visitors.json</code>.`;
-      }
-    }
-
-    function switchTab(tabId, btnEl) {
-      document.querySelectorAll(".panel").forEach(p => p.classList.remove("active"));
-      document.querySelectorAll(".tab-btn").forEach(b => b.classList.remove("active"));
-      document.getElementById(tabId).classList.add("active");
-      btnEl.classList.add("active");
-    }
-
-    function fmtINR(num) {
-      return "₹ " + Math.round(Number(num || 0)).toLocaleString("en-IN");
-    }
-
-    function closeThankYouModal() {
-      document.getElementById("thankYouModal").classList.remove("open");
-    }
-
-    function parseRecordDate(ts) {
-      if (!ts) return { displayDate: "Unknown", isoDate: "" };
-      const datePart = ts.trim().split(" ")[0];
-      const parts = datePart.split("/");
-      if (parts.length !== 3) return { displayDate: datePart, isoDate: "" };
-      const dd = parts[0].padStart(2, "0");
-      const mm = parts[1].padStart(2, "0");
-      const yyyy = parts[2].length === 2 ? "20" + parts[2] : parts[2];
-      return {
-        displayDate: `${dd}/${mm}/${yyyy}`,
-        isoDate: `${yyyy}-${mm}-${dd}`
-      };
-    }
-
-    function populateLogDateDropdown() {
-      const dateSelect = document.getElementById("logDateSelect");
-      const currentVal = dateSelect.value;
-      const uniqueDates = new Map();
-
-      allVisitors.forEach(v => {
-        const parsed = parseRecordDate(v.timestamp);
-        if (parsed.isoDate) uniqueDates.set(parsed.isoDate, parsed.displayDate);
-      });
-
-      const sortedIso = Array.from(uniqueDates.keys()).sort().reverse();
-      dateSelect.innerHTML = `<option value="ALL">All Dates (${sortedIso.length} days)</option>`;
-      sortedIso.forEach(iso => {
-        const countOnDate = allVisitors.filter(v => parseRecordDate(v.timestamp).isoDate === iso).length;
-        const opt = document.createElement("option");
-        opt.value = iso;
-        opt.textContent = `${uniqueDates.get(iso)} (${countOnDate} slips)`;
-        dateSelect.appendChild(opt);
-      });
-
-      if (Array.from(dateSelect.options).some(o => o.value === currentVal)) {
-        dateSelect.value = currentVal;
-      }
-    }
-
-    async function fetchServerAuthenticity() {
+    async function loadData() {
       try {
-        const res = await fetch(COMMIT_URL, { cache: "no-store" });
-        if (res.ok) {
-          const commits = await res.json();
-          if (commits.length > 0) {
-            document.getElementById("commitSha").textContent = commits[0].sha.substring(0, 12);
-            const dt = new Date(commits[0].commit.author.date);
-            document.getElementById("lastSyncTime").textContent = dt.toLocaleString("en-IN");
+        const token = getAuthToken();
+        if (token) {
+          // Fetch via GitHub API to get live data + latest file SHA without CDN cache delay
+          const apiRes = await fetch(`https://api.github.com/repos/${GITHUB_OWNER}/${GITHUB_REPO}/contents/${FILE_PATH}`, {
+            headers: { Authorization: `token ${token}` },
+            cache: 'no-store'
+          });
+          if (apiRes.ok) {
+            const fileObj = await apiRes.json();
+            currentSha = fileObj.sha;
+            const decoded = JSON.parse(decodeURIComponent(escape(atob(fileObj.content))));
+            allApplications = decoded.applications || [];
+            document.getElementById('lastUpdated').innerText = 'Last Synced (Live): ' + decoded.last_updated;
+            renderList();
             return;
           }
         }
-        document.getElementById("commitSha").textContent = "VERIFIED-LIVE";
-        document.getElementById("lastSyncTime").textContent = new Date().toLocaleString("en-IN");
-      } catch (e) {
-        document.getElementById("commitSha").textContent = "LOCAL-CACHE";
-      }
-    }
-
-    async function loadAllData(isSilentRefresh = false) {
-      if (!isSilentRefresh) await fetchServerAuthenticity();
-      try {
-        let loaded = false;
-        let rawList = [];
-
-        const apiRes = await fetch(API_DATA_URL + "?t=" + Date.now(), {
-          headers: { "Accept": "application/vnd.github.v3+json" },
-          cache: "no-store"
-        });
-        if (apiRes.ok) {
-          const fileObj = await apiRes.json();
-          const decoded = decodeURIComponent(escape(atob(fileObj.content.replace(/\n/g, ""))));
-          const parsed = JSON.parse(decoded);
-          rawList = Array.isArray(parsed) ? parsed : (parsed.visitors || []);
-          loaded = true;
-        }
-
-        if (!loaded) {
-          const rawRes = await fetch(RAW_DATA_URL + "?t=" + Date.now(), { cache: "no-store" });
-          if (!rawRes.ok) throw new Error("No visitor records found yet.");
-          const parsed = await rawRes.json();
-          rawList = Array.isArray(parsed) ? parsed : (parsed.visitors || []);
-        }
-
-        const localPledges = JSON.parse(localStorage.getItem("dps_visitor_pledges") || "{}");
-        allVisitors = rawList.map(raw => {
-          const v = normalizeVisitorRecord(raw);
-          if (localPledges[v.id] && !v.startedSavingPledge) {
-            v.startedSavingPledge = true;
-            v.pledgeTimestamp = localPledges[v.id];
-          }
-          return v;
-        });
-
-        populateLogDateDropdown();
-        applyLogDateFilters();
-        applyAnalyticsFilters();
-
-        if (!isSilentRefresh) {
-          const params = new URLSearchParams(window.location.search);
-          const qrId = params.get("id");
-          if (qrId) {
-            document.getElementById("idSearchInput").value = qrId.toUpperCase();
-            lookupSlip();
-          } else if (allVisitors.length > 0 && !document.getElementById("idSearchInput").value) {
-            const latest = allVisitors[allVisitors.length - 1];
-            document.getElementById("idSearchInput").value = latest.id;
-            lookupSlip();
-          }
-        }
+        // Fallback read-only public fetch for viewers without Desk Key
+        const res = await fetch('applications.json?t=' + new Date().getTime());
+        const data = await res.json();
+        allApplications = data.applications || [];
+        document.getElementById('lastUpdated').innerText = 'Last Synced: ' + data.last_updated;
+        renderList();
       } catch (err) {
-        if (!isSilentRefresh) {
-          document.getElementById("recordsTableBody").innerHTML =
-            `<tr><td colspan="11" style="color:#64748b;">Waiting for first exhibition entry in visitors.json...</td></tr>`;
-        }
+        document.getElementById('appList').innerHTML = '<p>Error loading applications.json. Ensure file exists in repository.</p>';
       }
     }
 
-    // ==================== TAB 1: SLIP LOOKUP & PLEDGE ====================
-    function lookupSlip() {
-      const queryId = document.getElementById("idSearchInput").value.trim().toUpperCase();
-      const targetArea = document.getElementById("slipResultArea");
-      if (!queryId) return;
-
-      const record = allVisitors.find(v => v.id.toUpperCase() === queryId);
-      if (!record) {
-        targetArea.innerHTML = `<p style="color:#dc2626; font-weight:600;">Receipt ID "${queryId}" not found yet. Wait 5 seconds and click "Find My Slip" again.</p>`;
-        return;
-      }
-
-      const activeYrs = Math.max(0, record.horizonYears - record.delayYears);
-      const isChecked = record.startedSavingPledge ? "checked" : "";
-      const slipUrl = `https://${GITHUB_USER}.github.io/${REPO_NAME}/?id=${record.id}`;
-      const punchline = getBehavioralPunchline(record.savesHabit, record.extraMoneyAction);
-
-      targetArea.innerHTML = `
-        <div class="receipt-box">
-          <div class="receipt-center">
-            <strong>DPS RANCHI</strong><br>
-            <span>Service Before Self</span><br>
-            <small>ID: ${record.id} | ${record.timestamp}</small>
-          </div>
-          <div class="receipt-divider"></div>
-          <div class="receipt-center"><strong>SAVINGS MODEL: BIG REALISATION</strong></div>
-          <div class="receipt-divider"></div>
-          <div class="receipt-row"><span>User Age:</span><span>${record.age ? record.age + " Yrs" : (record.ageGroup || "-")}</span></div>
-          <div class="receipt-row"><span>Life Goal:</span><span>${record.goal} ${record.goalAge ? "(Age " + record.goalAge + ")" : ""}</span></div>
-          <div class="receipt-row"><span>Start Delay:</span><span>${record.delayYears === 0 ? "Today (0 Yrs)" : record.delayYears + " Years"}</span></div>
-          <div class="receipt-row"><span>Daily Save:</span><span>${fmtINR(record.dailySaving)}</span></div>
-          <div class="receipt-row"><span>Active Years:</span><span>${activeYrs} of ${record.horizonYears} Yrs @ 7% (Start)</span></div>
-          <div class="receipt-divider"></div>
-          <div class="receipt-row"><span>Total Invested:</span><span>${fmtINR(record.totalInvested)}</span></div>
-          <div class="receipt-row highlight-corpus"><span>Estimated Corpus:</span><span>${fmtINR(record.fvDelayed)}!</span></div>
-          <div class="receipt-row highlight-loss"><span>Cost of Delay:</span><span>${fmtINR(record.costOfDelay)}</span></div>
-          <div class="receipt-divider"></div>
-          <div class="receipt-center">
-            <strong>${punchline}</strong>
-          </div>
-          <div class="receipt-divider"></div>
-
-          <div style="display:flex; justify-content:space-between; align-items:center; gap:10px; margin-top:8px;">
-            <div style="font-size:11px; line-height:1.4;">
-              <strong>GOVT SAVING SCHEMES:</strong><br>
-              &bull; PPF (7.1% Tax-Free)<br>
-              &bull; Sukanya Samriddhi (8.2%)<br>
-              &bull; Senior Citizen (8.2%)<br>
-              <span style="color:#92400e; font-weight:700;">ID: ${record.id}</span>
-            </div>
-            <div id="onlineSlipQr" style="background:#fff; padding:5px; border:1px solid #d97706; border-radius:4px; min-width:94px; min-height:94px;"></div>
-          </div>
-
-          <div class="pledge-box">
-            <label class="pledge-label">
-              <input type="checkbox" id="pledgeCheckbox" ${isChecked}>
-              <span>I commit that I have started saving!</span>
-            </label>
-            <button type="button" class="pledge-submit-btn" id="submitPledgeBtn" onclick="submitPledge('${record.id}')">
-              ${record.startedSavingPledge ? "Pledge Confirmed" : "Submit My Pledge"}
-            </button>
-            <div id="pledgeStatusMsg" style="font-size:12px; color:#047857; margin-top:8px; font-weight:600;">
-              ${record.startedSavingPledge ? "Pledge Recorded (" + (record.pledgeTimestamp || "Confirmed") + ")" : "Tick the checkbox above and tap Submit My Pledge."}
-            </div>
-          </div>
-        </div>
-      `;
-
-      const qrContainer = document.getElementById("onlineSlipQr");
-      qrContainer.innerHTML = "";
-      new QRCode(qrContainer, {
-        text: slipUrl,
-        width: 84,
-        height: 84,
-        correctLevel: QRCode.CorrectLevel.M
+    function generateNextToken() {
+      let maxNum = 1000;
+      allApplications.forEach(a => {
+        const match = (a.worker_id || '').match(/(\d+)/);
+        if (match) {
+          const num = parseInt(match[1], 10);
+          if (num > maxNum) maxNum = num;
+        }
       });
+      return 'GP-' + (maxNum + 1);
     }
 
-    async function writePledgeToGitHub(id, nowStr) {
-      const token = getLaptopToken();
-      if (!token) return false;
-
-      const headers = {
-        "Authorization": `Bearer ${token}`,
-        "Accept": "application/vnd.github+json",
-        "X-GitHub-Api-Version": "2022-11-28",
-        "Content-Type": "application/json"
-      };
-
-      for (let attempt = 0; attempt < 3; attempt++) {
-        const getRes = await fetch(API_DATA_URL + "?t=" + Date.now(), { headers, cache: "no-store" });
-        if (!getRes.ok) return false;
-
-        const fileData = await getRes.json();
-        const decoded = decodeURIComponent(escape(atob(fileData.content.replace(/\n/g, ""))));
-        const parsed = JSON.parse(decoded);
-        const list = Array.isArray(parsed) ? parsed : (parsed.visitors || []);
-
-        const target = list.find(v => String(v.id || "").toUpperCase() === id.toUpperCase());
-        if (!target) return false;
-
-        target.startedSavingPledge = true;
-        target.pledgeTimestamp = nowStr;
-
-        const encodedContent = btoa(unescape(encodeURIComponent(JSON.stringify(parsed, null, 2))));
-        const putRes = await fetch(API_DATA_URL, {
-          method: "PUT",
-          headers,
-          body: JSON.stringify({
-            message: `Visitor pledge confirmed for ${id}`,
-            content: encodedContent,
-            sha: fileData.sha
-          })
-        });
-
-        if (putRes.ok) {
-          allVisitors = list.map(normalizeVisitorRecord);
-          return true;
-        }
-        if (putRes.status !== 409) return false;
-      }
-      return false;
+    function getAutoSlot() {
+      const now = new Date();
+      const mins = now.getHours() * 60 + now.getMinutes();
+      if (mins <= 600) return '10:00 AM - 12:00 PM (Batch 1)';
+      if (mins <= 900) return '03:00 PM - 05:00 PM (Batch 2)';
+      return 'Next Day 10:00 AM (Batch 1)';
     }
 
-    async function submitPledge(id) {
-      const checkbox = document.getElementById("pledgeCheckbox");
-      const statusMsg = document.getElementById("pledgeStatusMsg");
-      const btn = document.getElementById("submitPledgeBtn");
-
-      if (!checkbox.checked) {
-        statusMsg.style.color = "#dc2626";
-        statusMsg.textContent = "Please tick the checkbox first before submitting your pledge.";
-        return;
-      }
-
-      const nowStr = new Date().toLocaleString("en-IN");
-      btn.disabled = true;
-      btn.textContent = "Submitting Pledge...";
-
-      const localPledges = JSON.parse(localStorage.getItem("dps_visitor_pledges") || "{}");
-      localPledges[id] = nowStr;
-      localStorage.setItem("dps_visitor_pledges", JSON.stringify(localPledges));
-
-      const rec = allVisitors.find(v => v.id === id);
-      if (rec) {
-        rec.startedSavingPledge = true;
-        rec.pledgeTimestamp = nowStr;
-      }
-
-      const syncedToGitHub = await writePledgeToGitHub(id, nowStr);
-
-      statusMsg.style.color = "#047857";
-      statusMsg.textContent = syncedToGitHub
-        ? `Thank you! Pledge saved on GitHub (${nowStr}).`
-        : `Thank you! Pledge recorded on this device (${nowStr}).`;
-      btn.textContent = "Pledge Submitted!";
-
-      document.getElementById("thankYouModalText").textContent =
-        `Thank you (${id})! Your commitment to start saving has been recorded (${nowStr}).`;
-      document.getElementById("thankYouModal").classList.add("open");
-
-      applyLogDateFilters();
-      applyAnalyticsFilters();
-    }
-
-    async function verifyPledgeFromLaptop(id) {
-      const token = getLaptopToken();
+    async function pushToGitHub(commitMsg) {
+      const token = getAuthToken();
       if (!token) {
-        alert("Paste your github_pat_... token in the box above first so your laptop can update GitHub.");
-        return;
+        togglePanel('authPanel');
+        throw new Error('Please enter your Desk Key (GitHub Token) first.');
       }
-      const nowStr = new Date().toLocaleString("en-IN");
-      const ok = await writePledgeToGitHub(id, nowStr);
-      if (ok) {
-        applyLogDateFilters();
-        applyAnalyticsFilters();
+
+      // Always get freshest SHA right before writing
+      const checkRes = await fetch(`https://api.github.com/repos/${GITHUB_OWNER}/${GITHUB_REPO}/contents/${FILE_PATH}`, {
+        headers: { Authorization: `token ${token}` },
+        cache: 'no-store'
+      });
+      const checkData = await checkRes.json();
+      currentSha = checkData.sha;
+
+      const nowStr = new Date().toLocaleString('en-IN', { dateStyle: 'medium', timeStyle: 'short' });
+      const payload = {
+        last_updated: nowStr,
+        applications: allApplications
+      };
+      const encoded = btoa(unescape(encodeURIComponent(JSON.stringify(payload, null, 2))));
+
+      const putRes = await fetch(`https://api.github.com/repos/${GITHUB_OWNER}/${GITHUB_REPO}/contents/${FILE_PATH}`, {
+        method: 'PUT',
+        headers: {
+          Authorization: `token ${token}`,
+          'Content-Type': 'application/json'
+        },
+        body: JSON.stringify({
+          message: commitMsg,
+          content: encoded,
+          sha: currentSha
+        })
+      });
+
+      if (!putRes.ok) throw new Error('GitHub update failed. Check token permissions.');
+      document.getElementById('lastUpdated').innerText = 'Last Synced (Live): ' + nowStr;
+    }
+
+    async function createWorkerEntry() {
+      const name = document.getElementById('wName').value.trim();
+      const contractor = document.getElementById('wContractor').value.trim();
+      const dept = document.getElementById('wDept').value;
+      const slotChoice = document.getElementById('wSlot').value;
+
+      if (!name || !contractor) return alert('Please enter Worker Name and Contractor.');
+
+      const btn = document.getElementById('submitBtn');
+      const statusEl = document.getElementById('saveStatus');
+      btn.disabled = true;
+      statusEl.innerText = 'Generating token & saving...';
+
+      try {
+        await loadData(); // sync latest list first so token numbers never collide
+        const newToken = generateNextToken();
+        const assignedSlot = slotChoice === 'AUTO' ? getAutoSlot() : slotChoice;
+
+        const activityMap = {
+          'Medical': 'E - Medical Blood Test Sample',
+          'Safety': 'H - Safety Induction Training',
+          'HR': 'P/R4 - CLIMS Upload & HR Clearance',
+          'EIC': 'R1 - EIC Clearance',
+          'CISF': 'R5 - CISF Clearance & Pass Issue'
+        };
+
+        const newRecord = {
+          worker_id: newToken,
+          name: name,
+          contractor: contractor,
+          day_stage: dept === 'Medical' || dept === 'Safety' ? 'Day 1' : 'Day 3',
+          current_activity: activityMap[dept] || 'Gatepass Processing',
+          department: dept,
+          slot_time: assignedSlot,
+          status: 'Pending'
+        };
+
+        allApplications.unshift(newRecord);
+        await pushToGitHub(`Add worker ${newToken} (${name})`);
+
+        // Show Token Slip
+        document.getElementById('slipToken').innerText = newToken;
+        document.getElementById('slipDetails').innerHTML =
+          `<strong>${name}</strong> (${contractor})<br/>Dept: <strong>${dept}</strong> &bull; Slot: <strong>${assignedSlot}</strong>`;
+        document.getElementById('tokenSlip').style.display = 'flex';
+
+        document.getElementById('wName').value = '';
+        statusEl.innerText = 'Saved!';
+        renderList();
+      } catch (e) {
+        alert(e.message);
+        statusEl.innerText = '';
+      } finally {
+        btn.disabled = false;
+      }
+    }
+
+    async function advanceStatus(workerId) {
+      const idx = allApplications.findIndex(a => a.worker_id === workerId);
+      if (idx === -1) return;
+
+      const item = allApplications[idx];
+      if (item.status === 'Pending') {
+        item.status = 'In Progress';
+      } else if (item.status === 'In Progress') {
+        item.status = 'Cleared';
       } else {
-        alert("Could not update GitHub — verify your token has Contents: Read & Write permission.");
+        item.status = 'Pending';
+      }
+
+      try {
+        await pushToGitHub(`Update ${workerId} to ${item.status}`);
+        renderList();
+      } catch (e) {
+        alert(e.message);
       }
     }
 
-    // ==================== TAB 2: BEHAVIORAL ANALYTICS ====================
-    function resetAnalyticsFilters() {
-      document.getElementById("fSave").value = "ALL";
-      document.getElementById("fExtra").value = "ALL";
-      document.getElementById("fComp").value = "ALL";
-      document.getElementById("fGoal").value = "ALL";
-      document.getElementById("fPledge").value = "ALL";
-      applyAnalyticsFilters();
+    function filterDept(dept, btn) {
+      currentDept = dept;
+      document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      renderList();
     }
 
-    function applyAnalyticsFilters() {
-      const fSave   = document.getElementById("fSave").value;
-      const fExtra  = document.getElementById("fExtra").value;
-      const fComp   = document.getElementById("fComp").value;
-      const fGoal   = document.getElementById("fGoal").value;
-      const fPledge = document.getElementById("fPledge").value;
+    function renderList() {
+      const filtered = currentDept === 'ALL'
+        ? allApplications
+        : allApplications.filter(item => item.department.toLowerCase() === currentDept.toLowerCase());
 
-      filteredAnalyticsVisitors = allVisitors.filter(v => {
-        if (fSave !== "ALL" && v.savesHabit !== fSave) return false;
-        if (fExtra !== "ALL" && v.extraMoneyAction !== fExtra) return false;
-        if (fComp !== "ALL" && v.knowsCompounding !== fComp) return false;
-        if (fGoal !== "ALL" && v.goal !== fGoal) return false;
-        if (fPledge === "Yes" && !v.startedSavingPledge) return false;
-        if (fPledge === "No" && v.startedSavingPledge) return false;
-        return true;
-      });
+      document.getElementById('totalCount').innerText = filtered.length;
+      document.getElementById('pendingCount').innerText = filtered.filter(i => i.status === 'Pending').length;
+      document.getElementById('readyCount').innerText = filtered.filter(i => i.status !== 'Pending').length;
 
-      renderAnalytics(filteredAnalyticsVisitors);
-    }
-
-    function renderAnalytics(list) {
-      const count = list.length;
-      const totalAll = allVisitors.length;
-
-      document.getElementById("kpiVisitors").textContent = count;
-      document.getElementById("kpiVisitorsSub").textContent = `of ${totalAll} total records`;
-
-      if (count === 0) {
-        document.getElementById("kpiSaveRate").textContent = "0%";
-        document.getElementById("kpiSaveSub").textContent = "0 Yes / 0 No";
-        document.getElementById("kpiCompRate").textContent = "0%";
-        document.getElementById("kpiCompSub").textContent = "0 Yes / 0 No";
-        document.getElementById("kpiAvgDaily").textContent = "₹ 0";
-        document.getElementById("kpiAvgDelay").textContent = "Avg Delay: 0.0 yrs";
-        document.getElementById("kpiAvgLoss").textContent = "₹ 0";
-        document.getElementById("kpiPledgeRate").textContent = "0%";
-        document.getElementById("kpiPledgeSub").textContent = "0 Pledged / 0 Pending";
-        document.getElementById("segmentTableBody").innerHTML = `<tr><td colspan="9" style="color:#64748b;">No records match the active filter selection.</td></tr>`;
+      const listEl = document.getElementById('appList');
+      if (filtered.length === 0) {
+        listEl.innerHTML = '<div class="app-card"><p>No pending applications for this department today.</p></div>';
         return;
       }
 
-      const saveYes = list.filter(v => v.savesHabit === "Yes").length;
-      const saveNo  = list.filter(v => v.savesHabit === "No").length;
-      const compYes = list.filter(v => v.knowsCompounding === "Yes").length;
-      const compNo  = list.filter(v => v.knowsCompounding === "No").length;
-      const pledgedYes = list.filter(v => v.startedSavingPledge).length;
-      const pledgedNo  = count - pledgedYes;
-
-      const totalDaily = list.reduce((s, v) => s + Number(v.dailySaving || 0), 0);
-      const totalDelay = list.reduce((s, v) => s + Number(v.delayYears || 0), 0);
-      const totalLoss  = list.reduce((s, v) => s + Number(v.costOfDelay || 0), 0);
-
-      document.getElementById("kpiSaveRate").textContent = Math.round((saveYes / count) * 100) + "%";
-      document.getElementById("kpiSaveSub").textContent = `${saveYes} Yes / ${saveNo} No`;
-
-      document.getElementById("kpiCompRate").textContent = Math.round((compYes / count) * 100) + "%";
-      document.getElementById("kpiCompSub").textContent = `${compYes} Yes / ${compNo} No`;
-
-      document.getElementById("kpiAvgDaily").textContent = fmtINR(totalDaily / count);
-      document.getElementById("kpiAvgDelay").textContent = `Avg Delay: ${(totalDelay / count).toFixed(1)} yrs`;
-
-      document.getElementById("kpiAvgLoss").textContent = fmtINR(totalLoss / count);
-
-      document.getElementById("kpiPledgeRate").textContent = Math.round((pledgedYes / count) * 100) + "%";
-      document.getElementById("kpiPledgeSub").textContent = `${pledgedYes} Pledged / ${pledgedNo} Pending`;
-
-      if (saveChartInst) saveChartInst.destroy();
-      saveChartInst = new Chart(document.getElementById("saveChart"), {
-        type: "doughnut",
-        data: {
-          labels: ["Yes (Saves)", "No (Doesn't Save)"],
-          datasets: [{ data: [saveYes, saveNo], backgroundColor: ["#16a34a", "#dc2626"] }]
-        },
-        options: { maintainAspectRatio: false }
-      });
-
-      const extraSpend  = list.filter(v => v.extraMoneyAction === "Spend").length;
-      const extraSave   = list.filter(v => v.extraMoneyAction === "Save").length;
-      const extraInvest = list.filter(v => v.extraMoneyAction === "Invest").length;
-
-      if (extraChartInst) extraChartInst.destroy();
-      extraChartInst = new Chart(document.getElementById("extraChart"), {
-        type: "doughnut",
-        data: {
-          labels: ["Spend", "Save", "Invest"],
-          datasets: [{ data: [extraSpend, extraSave, extraInvest], backgroundColor: ["#f59e0b", "#0284c7", "#16a34a"] }]
-        },
-        options: { maintainAspectRatio: false }
-      });
-
-      if (compChartInst) compChartInst.destroy();
-      compChartInst = new Chart(document.getElementById("compChart"), {
-        type: "doughnut",
-        data: {
-          labels: ["Yes (Knows)", "No (Unaware)"],
-          datasets: [{ data: [compYes, compNo], backgroundColor: ["#7c3aed", "#94a3b8"] }]
-        },
-        options: { maintainAspectRatio: false }
-      });
-
-      const goalCounts = {};
-      list.forEach(v => { goalCounts[v.goal] = (goalCounts[v.goal] || 0) + 1; });
-
-      if (goalChartInst) goalChartInst.destroy();
-      goalChartInst = new Chart(document.getElementById("goalChart"), {
-        type: "bar",
-        data: {
-          labels: Object.keys(goalCounts),
-          datasets: [{
-            label: "Participants",
-            data: Object.values(goalCounts),
-            backgroundColor: "#0284c7"
-          }]
-        },
-        options: { maintainAspectRatio: false, plugins: { legend: { display: false } } }
-      });
-
-      const habits = ["Spend", "Save", "Invest"];
-      const pledgedByHabit = habits.map(h => list.filter(v => v.extraMoneyAction === h && v.startedSavingPledge).length);
-      const unpledgedByHabit = habits.map(h => list.filter(v => v.extraMoneyAction === h && !v.startedSavingPledge).length);
-
-      if (pledgeSegChartInst) pledgeSegChartInst.destroy();
-      pledgeSegChartInst = new Chart(document.getElementById("pledgeSegmentChart"), {
-        type: "bar",
-        data: {
-          labels: habits,
-          datasets: [
-            { label: "Pledged (Yes)", data: pledgedByHabit, backgroundColor: "#16a34a" },
-            { label: "Not Pledged (No)", data: unpledgedByHabit, backgroundColor: "#cbd5e1" }
-          ]
-        },
-        options: {
-          maintainAspectRatio: false,
-          scales: { x: { stacked: true }, y: { stacked: true, beginAtZero: true } }
-        }
-      });
-
-      renderSegmentTable(list);
+      listEl.innerHTML = filtered.map(app => {
+        const statusClass = app.status.replace(/\s+/g, '-');
+        return `
+          <div class="app-card">
+            <div class="app-info">
+              <h3><span class="dept-tag">${app.department}</span> ${app.worker_id} &mdash; ${app.name}</h3>
+              <p><strong>Activity:</strong> ${app.current_activity} &bull; <strong>Stage:</strong> ${app.day_stage}</p>
+              <p><strong>Contractor:</strong> ${app.contractor} &bull; <strong>Assigned Slot:</strong> ${app.slot_time}</p>
+            </div>
+            <div class="actions-col">
+              <span class="badge ${statusClass}">${app.status}</span>
+              <button class="btn btn-sm btn-light" style="border:1px solid var(--border);" onclick="advanceStatus('${app.worker_id}')">Next Status &rarr;</button>
+            </div>
+          </div>
+        `;
+      }).join('');
     }
 
-    function buildSegmentRow(label, subset, parentTotal) {
-      const n = subset.length;
-      const share = parentTotal > 0 ? Math.round((n / parentTotal) * 100) : 0;
-      if (n === 0) {
-        return `<tr>
-          <td>${label}</td>
-          <td>0</td>
-          <td>0%</td>
-          <td>—</td>
-          <td>—</td>
-          <td>—</td>
-          <td>—</td>
-          <td>0 Yes / 0 No</td>
-          <td>0%</td>
-        </tr>`;
-      }
-      const avgDaily  = subset.reduce((s, v) => s + Number(v.dailySaving || 0), 0) / n;
-      const avgDelay  = subset.reduce((s, v) => s + Number(v.delayYears || 0), 0) / n;
-      const avgCorpus = subset.reduce((s, v) => s + Number(v.fvDelayed || 0), 0) / n;
-      const avgLoss   = subset.reduce((s, v) => s + Number(v.costOfDelay || 0), 0) / n;
-      const pYes      = subset.filter(v => v.startedSavingPledge).length;
-      const pNo       = n - pYes;
-      const pRate     = Math.round((pYes / n) * 100);
-
-      return `<tr>
-        <td><strong>${label}</strong></td>
-        <td>${n}</td>
-        <td>${share}%</td>
-        <td>${fmtINR(avgDaily)}</td>
-        <td>${avgDelay.toFixed(1)} yrs</td>
-        <td style="color:#15803d; font-weight:700;">${fmtINR(avgCorpus)}</td>
-        <td style="color:#dc2626;">${fmtINR(avgLoss)}</td>
-        <td>${pYes} Yes / ${pNo} No</td>
-        <td><span class="${pRate >= 50 ? 'badge-yes' : 'badge-pend'}">${pRate}%</span></td>
-      </tr>`;
-    }
-
-    function renderSegmentTable(list) {
-      const tbody = document.getElementById("segmentTableBody");
-      const total = list.length;
-      let html = "";
-
-      html += `<tr class="seg-group-header"><td colspan="9">Segment 1: Do They Save Money? (Q1)</td></tr>`;
-      html += buildSegmentRow("Q1: Yes — Already Saves Money", list.filter(v => v.savesHabit === "Yes"), total);
-      html += buildSegmentRow("Q1: No — Does Not Save Money", list.filter(v => v.savesHabit === "No"), total);
-
-      html += `<tr class="seg-group-header"><td colspan="9">Segment 2: What Do They Do With Extra Money? (Q2)</td></tr>`;
-      html += buildSegmentRow("Q2: Spend Extra Money", list.filter(v => v.extraMoneyAction === "Spend"), total);
-      html += buildSegmentRow("Q2: Save Extra Money", list.filter(v => v.extraMoneyAction === "Save"), total);
-      html += buildSegmentRow("Q2: Invest Extra Money", list.filter(v => v.extraMoneyAction === "Invest"), total);
-
-      html += `<tr class="seg-group-header"><td colspan="9">Segment 3: Do They Know Compounding? (Q3)</td></tr>`;
-      html += buildSegmentRow("Q3: Yes — Knows Compounding", list.filter(v => v.knowsCompounding === "Yes"), total);
-      html += buildSegmentRow("Q3: No — Unaware of Compounding", list.filter(v => v.knowsCompounding === "No"), total);
-
-      html += `<tr class="seg-group-header"><td colspan="9">Segment 4: Post-Slip Action Pledge Status</td></tr>`;
-      html += buildSegmentRow("Pledged: Yes (Committed to Saving)", list.filter(v => v.startedSavingPledge), total);
-      html += buildSegmentRow("Pledged: No (Not Yet Committed)", list.filter(v => !v.startedSavingPledge), total);
-
-      html += `<tr class="seg-group-header"><td colspan="9">Segment 5: Life-Stage Goals (Q4)</td></tr>`;
-      const allGoals = [
-        "Education / Career",
-        "Marriage",
-        "Home",
-        "Child Education",
-        "Retirement",
-        "Health Care",
-        "Grandchildren Support",
-        "Family Legacy"
-      ];
-      allGoals.forEach(g => {
-        html += buildSegmentRow(`Goal: ${g}`, list.filter(v => v.goal === g), total);
-      });
-
-      tbody.innerHTML = html;
-    }
-
-    // ==================== TAB 3: LIVE EXHIBITION LOG (DATEWISE FILTERING) ====================
-    function onLogDropdownChange() {
-      document.getElementById("logDateFrom").value = "";
-      document.getElementById("logDateTo").value = "";
-      applyLogDateFilters();
-    }
-
-    function onLogRangeChange() {
-      document.getElementById("logDateSelect").value = "ALL";
-      applyLogDateFilters();
-    }
-
-    function resetLogDateFilters() {
-      document.getElementById("logDateSelect").value = "ALL";
-      document.getElementById("logDateFrom").value = "";
-      document.getElementById("logDateTo").value = "";
-      applyLogDateFilters();
-    }
-
-    function applyLogDateFilters() {
-      const selectedDate = document.getElementById("logDateSelect").value;
-      const fromDate     = document.getElementById("logDateFrom").value;
-      const toDate       = document.getElementById("logDateTo").value;
-
-      filteredLogVisitors = allVisitors.filter(v => {
-        const iso = parseRecordDate(v.timestamp).isoDate;
-        if (selectedDate !== "ALL" && iso !== selectedDate) return false;
-        if (fromDate && (!iso || iso < fromDate)) return false;
-        if (toDate && (!iso || iso > toDate)) return false;
-        return true;
-      });
-
-      renderLogTable(filteredLogVisitors);
-    }
-
-    function renderLogTable(list) {
-      const tbody = document.getElementById("recordsTableBody");
-      document.getElementById("logCountLabel").textContent = list.length;
-      document.getElementById("logTotalLabel").textContent = allVisitors.length;
-
-      if (allVisitors.length === 0) return;
-
-      if (list.length === 0) {
-        tbody.innerHTML = `<tr><td colspan="11" style="color:#64748b; text-align:center;">No exhibition records found for the selected date(s).</td></tr>`;
-        return;
-      }
-
-      tbody.innerHTML = list.slice().reverse().map(v => `
-        <tr>
-          <td><strong>${v.id}</strong></td>
-          <td style="white-space:nowrap;">${v.timestamp || "-"}</td>
-          <td>${v.savesHabit === "Yes" ? '<span class="badge-yes">Yes</span>' : '<span class="badge-no">No</span>'}</td>
-          <td><strong>${v.extraMoneyAction}</strong></td>
-          <td>${v.knowsCompounding === "Yes" ? '<span class="badge-yes">Yes</span>' : '<span class="badge-no">No</span>'}</td>
-          <td>${v.age ? v.age + "y" : (v.ageGroup || "-")} &rarr; ${v.goal} (${v.horizonYears}y)</td>
-          <td>${v.delayYears}y</td>
-          <td>${fmtINR(v.dailySaving)}</td>
-          <td style="color:#15803d; font-weight:700;">${fmtINR(v.fvDelayed)}</td>
-          <td style="color:#dc2626;">${fmtINR(v.costOfDelay)}</td>
-          <td>
-            ${v.startedSavingPledge
-              ? '<span class="badge-yes">Yes</span>'
-              : `<button class="btn-mini" onclick="verifyPledgeFromLaptop('${v.id}')">Mark Pledged</button>`}
-          </td>
-        </tr>
-      `).join("");
-    }
-
-    function downloadCSVFile(records, filename) {
-      if (!records || records.length === 0) return;
-      const headers = ["ID","Timestamp","Q1_SavesHabit","Q2_ExtraMoney","Q3_KnowsCompounding","Q4_Age","MappedGoal","GoalAge","HorizonYears","Q6_DelayYears","Q5_DailySaving","TotalInvested","FV_Delayed_StartOfYr","FV_Immediate_StartOfYr","CostOfDelay","StartedSavingPledge","PledgeTimestamp"];
-      const rows = records.map(v => [
-        v.id, `"${v.timestamp}"`, `"${v.savesHabit || ""}"`, `"${v.extraMoneyAction || ""}"`, `"${v.knowsCompounding || ""}"`,
-        v.age || "", `"${v.goal}"`, v.goalAge || "", v.horizonYears,
-        v.delayYears, v.dailySaving, v.totalInvested, v.fvDelayed, v.fvImmediate,
-        v.costOfDelay, v.startedSavingPledge ? "Yes" : "No", `"${v.pledgeTimestamp || ""}"`
-      ].join(","));
-      const csv = [headers.join(","), ...rows].join("\n");
-      const blob = new Blob([csv], { type: "text/csv" });
-      const a = document.createElement("a");
-      a.href = URL.createObjectURL(blob);
-      a.download = filename;
-      a.click();
-    }
-
-    function exportAnalyticsCSV() {
-      downloadCSVFile(
-        filteredAnalyticsVisitors.length > 0 ? filteredAnalyticsVisitors : allVisitors,
-        "DPS_Ranchi_Analytics_Dataset.csv"
-      );
-    }
-
-    function exportFilteredLogCSV() {
-      const selDate = document.getElementById("logDateSelect").value;
-      const suffix = selDate !== "ALL" ? `_${selDate}` : "";
-      downloadCSVFile(filteredLogVisitors, `DPS_Ranchi_Exhibition_Log${suffix}.csv`);
-    }
-
-    updateLaptopTokenUI();
-    loadAllData(false);
-    setInterval(() => loadAllData(true), 15000);
+    loadData();
+    setInterval(loadData, 60000);
   </script>
 </body>
 </html>
